@@ -1,92 +1,97 @@
-# POI Rating Scraper (puppeteer-real-browser, logged-in)
+# POI Google-rating pipeline ($0, two-stage: fetch evidence → match offline)
 
-Scrapes the **Google Maps** rating + review count for each POI by searching its name
-(+ ward + district). Runs locally with a real, **stealth-patched** Chrome
-(`puppeteer-real-browser`) using a **persistent, logged-in profile**.
+Attaches a Google Maps **rating + review count** to each POI in
+`data/poi_ratings_input.csv`. The hard part is **entity resolution**: the POI data is
+old and non-Google (VietMap/ICTHCM), so names, addresses, and coordinates don't line
+up with Google's listings — and some POIs no longer exist. The design goal is
+**correct-or-NaN**: never emit a wrong rating.
 
-> **Why logged-in?** An anonymous Maps session is served a degraded "Results" pack and
-> frequent decoys — that is what made earlier runs untrustworthy. A logged-in session
-> reliably renders either the right-side **place panel** (Google already resolved our query
-> to one place) or a clean result **feed** whose cards carry the place **category** and
-> **address**. Both are parsed by `extract_core.js`.
+## Why two stages
 
-## How a rating is chosen (correct-or-NaN)
+The old single-stage scraper decided matches *inside the page*, from whatever Google
+happened to render, and kept only the verdict. Every rule change forced a full
+re-scrape, and two runs never agreed (chains matched to corporate pages / famous
+branches — 52% of one run's ratings collapsed onto shared listings).
 
-The extractor reads candidates from the panel header or the feed cards (`div.Nv2PK`), never
-the "People also search for" cards, and accepts a rating **only when the candidate is plausibly
-the SAME entity** as the POI:
+Now the browser only **collects evidence** (Stage 1); **matching is offline** (Stage 2)
+— deterministic, instant, re-runnable, auditable:
 
-- **Address** — ≥2 street tokens of the POI's `address` appear in the candidate's address
-  (the strongest signal; e.g. "502-504 Nguyễn Chí Thanh").
-- **Proximity** — coordinates within ~150 m, **but only when paired** with a type match or a
-  *distinctive* name match. Proximity ALONE is rejected: a bus stop sits 90 m from a restaurant
-  and a generic "Trường Mầm Non" sits 330 m from a different kindergarten.
-- **Type** — Google's category matches the POI's `poiType` (e.g. `BAO_TANG`→"Museum"). This
-  recovers places listed under **English names** that wouldn't token-match (e.g. "Ho Chi Minh
-  Museum" for Bảo Tàng Hồ Chí Minh). Far-but-named places are accepted on type + a distinctive
-  name within ~800 m; in a panel (Google resolved the query to one place) type or a distinctive
-  name is trusted.
+```
+Stage 1  fetch_evidence.js   (hours, browser)  -> data/ratings/evidence.jsonl
+Stage 2  match_ratings.js    (seconds, no browser) -> data/poi_ratings.csv + match_report.txt
+```
 
-Guards (all validated live on a 30-POI stratified sample, 2026-06-27):
-- **Generic category words never count as a name** — "Trường Mầm Non" / "Chợ" / "Công Viên"
-  can't "name-match" another same-category place (every one shares those words).
-- **Transit-point types** (`TRAM_XE_BUYT`/`TRAM_XE_DAP`/`TRAM_XE_BUYT_THUY`) must match a real
-  transit category — a bus stop can't inherit the rating of the shop it's named after. (These
-  are also **excluded from the input by default**; see below.)
-- **Permanently/temporarily-closed** places are excluded (don't recommend a closed park).
-- A **review count is required**; coordinates **>3 km away are vetoed** (other-city branch).
+- `extract_evidence.js` — page-context collector: every result card / place panel with
+  name, category, raw info lines, rating, count, coords, closed-flag, **place URL**
+  (contains the stable `0x…:0x…` place id). No judgment in the page.
+- `match_core.js` — the acceptance rules (shared by Stage 2 and the QA harness):
+  address ≥2 street tokens, or proximity ≤150 m paired with type/distinctive name, or
+  type+distinctive name ≤800 m, or panel-trust. Guards: generic category words are not
+  names; transit types must be transit; closed excluded; >3 km veto; corporate/HQ
+  listings veto; off-type candidates dropped when right-type ones exist; **same-brand
+  candidates must be pinned by address/proximity, never review count**.
+- `match_ratings.js` adds the **global dedupe**: one listing may satisfy only one POI
+  (unless the claimants are within 300 m) — the closest keeps it, others re-match or NaN.
+  `confidence`: A = location-pinned (address, or near+type); B = validated-but-unpinned
+  (type+name ≤800 m, panel-trust).
 
-If nothing qualifies, the POI is left **blank (NaN)** rather than risk a wrong value.
+## Run (Windows PowerShell — needs a real, logged-in Chrome window; not WSL)
 
-Output columns: `id2, rating, n_reviews, matched_name, matched_type, matched_addr,
-matched_dist_m, accepted_by, mode, source, query, fetched_at`. The `accepted_by`/`mode`
-columns are diagnostics (`type`, `addr`, `near`, `name`; `panel` vs `feed`) — only
-`rating`/`n_reviews` are merged into the app.
-
-## Prerequisites
-- Node.js 18+; on first `npm install`, `puppeteer-real-browser` downloads a Chromium build.
-
-## Setup
 ```powershell
-# 1. Export the POIs to scrape (project root). Default = ALL HCMC districts with transit-point
-#    types (bus stops / bike & water-bus stops) excluded -> ~9,954 POIs.
-python data_acquisition/export_pois_for_rating.py
-#    -> writes data/poi_ratings_input.csv
-#    --districts "Quận 1,Quận 3"  to restrict; --include-transit to keep bus stops (not advised)
-
-# 2. Install (downloads a bundled Chromium) — in THIS folder
+# once: input + login
+python data_acquisition/export_pois_for_rating.py     # (WSL) -> data/poi_ratings_input.csv, 9,954 POIs
 cd data_acquisition/scrape_ratings
 npm install
+node fetch_evidence.js --login       # sign in once; saved to ./.gmaps-profile
 
-# 3. Log in ONCE — opens Maps; sign into your Google account, then press Enter
-node scrape_ratings.js --login
-#    The session is saved to ./.gmaps-profile and reused by every later run.
+# sanity, then fetch (resumable; ~2.5–5.5 s per POI => run in evening chunks)
+node fetch_evidence.js --test
+node fetch_evidence.js --limit 200   # trial chunk — then check the match report
+node fetch_evidence.js               # everything pending
+node fetch_evidence.js --retry       # re-fetch timeout/blocked/error/no_candidates
+
+# match (offline; re-run any time)
+node match_ratings.js                # -> data/poi_ratings.csv + data/ratings/match_report.txt
 ```
 
-## Verify, then run
-```powershell
-node scrape_ratings.js --test          # sanity-check on a known place (Co.opmart, not its bus stop)
-node scrape_ratings.js                  # scrape everything in poi_ratings_input.csv (resumable)
-node scrape_ratings.js --limit 50       # quick trial on the first 50
-node scrape_ratings.js --retry-missing  # re-attempt POIs previously left NaN
-node scrape_ratings.js --profile PATH   # use a different profile dir (e.g. your real Chrome one)
-```
-Output is written incrementally to **`data/poi_ratings.csv`** and the run is **resumable** —
-stop with Ctrl+C and re-run to continue (already-fetched POIs are skipped).
+Then `bash run_gen.sh` (project root) to merge into the app.
 
-## Tips to avoid blocks
-- Keep the default visible (non-headless) window — stealth is strongest with a real window.
-- Keep the default 2.5–5.5 s delay (`--min-delay` / `--max-delay`, in ms).
-- A few hundred at a time is gentler than thousands in one sitting.
-- The Maps URL forces `?hl=en` so place categories render in English (the type map is English).
+**Stopping / robustness:** create a file named `STOP` in this folder to exit cleanly
+mid-run. Crashes relaunch Chrome and retry the same POI (never logged as a result);
+the page is recycled every 150 POIs, the browser every 1,000; CAPTCHA triggers
+backoff (1 m→60 m) then a clean resumable exit; 30 empty results in a row restarts
+Chrome once, then exits (degraded session).
 
-## After scraping
-```powershell
-bash run_gen.sh    # merges rating + n_reviews onto POIs -> powers the Recommendations page
+## Evidence record (`data/ratings/evidence.jsonl`, last record per id2+query_tag wins)
+
+```json
+{ "id2": "…", "status": "ok|no_candidates|timeout|blocked|error",
+  "mode": "panel|feed|none", "query": "…", "query_tag": "primary|address",
+  "attempts": 1, "fetched_at": "…", "schema": 1,
+  "cands": [{ "name": "…", "lines": ["Convenience store · 90 Bình Quới"],
+              "rating": 2.4, "n": 133, "lat": 10.8, "lng": 106.7,
+              "closed": false, "href": "https://…/maps/place/…!1s0x…:0x…" }] }
 ```
+
+`no_candidates` on the primary query (Title + ward + district) triggers one retry with
+`Title + street address` (`query_tag: "address"`) — old admin-unit names post-2025
+ward mergers resolve poorly, street addresses don't.
+
+## QA protocol (before trusting a full run)
+
+Ground truth lives in `data/poi_ratings_sample30.csv` (30 stratified POIs, verified
+live 2026-06-27) — **don't overwrite it**. Collect evidence for the sample via
+claude-in-chrome or `--input data/poi_ratings_sample30_input.csv --evidence <tmp>`,
+run `match_ratings.js` against it, and require: 0 wrong entities; every prior WRONG-*
+case still NaN; no two non-co-located POIs sharing a `place_key`. Chain-heavy POIs
+(Circle K / FamilyMart / bank branches) are the class to watch.
 
 ## Files
-- `extract_core.js` — the page-context extractor (shared logic; self-contained so it can run
-  under `page.evaluate`). Edit matching rules here.
-- `scrape_ratings.js` — the runner: persistent login, navigation, resumable CSV cache.
-- `_make_sample.js` — helper to build an N-per-category sample input for manual verification.
+
+- `fetch_evidence.js` — Stage 1 runner (login, navigation, resume, crash recovery)
+- `extract_evidence.js` — page-context evidence collector
+- `match_core.js` — acceptance rules (edit matching logic HERE)
+- `match_ratings.js` — Stage 2: decisions + global dedupe + report
+- `_make_sample.js` — build an N-per-category sample input for manual verification
+- `data/poi_ratings_archive_prehardening.csv` — quarantined 2026-06-08 run (do not use:
+  pre-hardening rules; 52% of its ratings collapsed onto shared chain listings)
