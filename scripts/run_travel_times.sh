@@ -16,4 +16,4 @@ WIN_VENV="$PROJ/myPy/.venv/lib/python3.10/site-packages"
 export PYTHONPATH="$LINUX_VENV:$WIN_VENV"
 
 cd "$PROJ"
-"$PYEXE" -u run_travel_times.py "$@"
+"$PYEXE" -u scripts/run_travel_times.py "$@"

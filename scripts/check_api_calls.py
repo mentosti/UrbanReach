@@ -9,7 +9,7 @@ import os
 import pickle
 import sys
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root (this file lives in scripts/)
 sys.path.insert(0, os.path.join(SCRIPT_DIR, 'myPy'))
 
 import constants as const

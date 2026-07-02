@@ -72,7 +72,8 @@
   - Hexes over rivers/sea get false-flagged "underserved"; cosmetic for the demo
   - `data_acquisition/fetch_water.py` exists (6×6 tiling + mirror fallback); resume → compute
     `on_water` flag → exclude in `_zone_data`. Skip unless zone false-positives become a problem.
-- [ ] Move one-off scripts (`check_*.py`, `test_*.py`, `benchmark_map.py` + matching `.sh`) into `scripts/` or `tools/`
+- [x] ~~Move one-off scripts into `scripts/`~~ — done 2026-07-02 (repo restructure: git init,
+      `scripts/`, `docs/`, `CLAUDE.md`; docs extracted to `docs/proposal.md`)
 - [ ] Remove duplicated/dead `rank_cols` assignment in `pages/03_Ward_Analysis.py:141-142` (first line has typo `' pop_total'`)
 
 ---

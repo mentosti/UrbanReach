@@ -6,4 +6,4 @@ LINUX_VENV="/home/thanh/MyProject/myPy/.venv/lib/python3.10/site-packages"
 WIN_VENV="$PROJ/myPy/.venv/lib/python3.10/site-packages"
 export PYTHONPATH="$LINUX_VENV:$WIN_VENV"
 cd "$PROJ"
-"$PYEXE" -u test_apis.py
+"$PYEXE" -u scripts/test_apis.py

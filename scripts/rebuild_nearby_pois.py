@@ -12,7 +12,7 @@ import time
 import pandas as pd
 from geopy.distance import geodesic
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root (this file lives in scripts/)
 MYPY_DIR   = os.path.join(SCRIPT_DIR, 'myPy')
 DATA_DIR   = os.path.join(SCRIPT_DIR, 'data')
 sys.path.insert(0, MYPY_DIR)

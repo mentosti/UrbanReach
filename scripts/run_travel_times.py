@@ -38,7 +38,7 @@ import pandas as pd
 import requests
 from geopy.distance import geodesic
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root (this file lives in scripts/)
 MYPY_DIR = os.path.join(SCRIPT_DIR, 'myPy')
 sys.path.insert(0, SCRIPT_DIR)
 sys.path.insert(0, MYPY_DIR)
