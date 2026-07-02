@@ -1,0 +1,15 @@
+id2,Title,address,phuongxa,thanhphoquanhuyen,lat,long,poiType,poiCat
+17,Chợ Ẩm Thực Châu Á Dưới Lòng Đất - Asian Food Town,"Công Viên Hai Ba Tháng Chín Đường Phạm Ngũ Lão, Phường Phạm Ngũ Lão, Quận 1, Thành Phố Hồ Chí Minh",Phường Phạm Ngũ Lão,Quận 1,10.768975,106.693981,CHO,01_MUA_SAM
+50,Chợ Bàn Cờ,"Đường Nguyễn Đình Chiểu, Phường 3, Quận 3, Thành Phố Hồ Chí Minh",Phường 3,Quận 3,10.768457,106.68054,CHO,01_MUA_SAM
+2198,Ngân Hàng Đông Nam Á - SeABank,"Tòa nhà Horizon Tower, Số 214 Đường Trần Quang Khải, Phường Tân Định, Quận 1, Thành Phố Hồ Chí Minh",Phường Tân Định,Quận 1,10.79199,106.688015,NGAN_HANG,02_TAI_CHINH
+2199,Ngân Hàng Quốc Dân - NCB - Phòng Giao Dịch Trần Quang Khải,"116-118, Đường Trần Quang Khải, Phường Tân Định, Quận 1, Thành Phố Hồ Chí Minh",Phường Tân Định,Quận 1,10.792096,106.69249,NGAN_HANG,02_TAI_CHINH
+4216,Bệnh viện Phẫu thuật thẩm mỹ - Răng hàm mặt Worldwide tp.HCM,"244A Cống Huỳnh, Phường Phạm Ngũ Lão, Quận 1",Phường Phạm Ngũ Lão,Quận 1,10.766188,106.689536,BENH_VIEN,03_Y_TE
+4221,Bệnh viện Tai Mũi Họng Sài Gòn,"1-3 Trịnh Văn Cấn, Phường Cầu Ông Lãnh, Quận 1",Phường Cầu Ông Lãnh,Quận 1,10.767374,106.696639,BENH_VIEN,03_Y_TE
+4479,Trường Cao Đẳng FPT,Đường Hoàng Sa,Phường Võ Thị Sáu,Quận 3,10.790491,106.681735,CAO_DANG,04_GIAO_DUC
+4480,Trường Cao Đẳng Đại Việt Sài Gòn - Trường Trung Cấp Đại Việt Thành Phố Hồ Chí Minh - Văn Phòng Tuyển Sinh,70 Đường Bà Huyện Thanh Quan,Phường Võ Thị Sáu,Quận 3,10.780778,106.683272,CAO_DANG,04_GIAO_DUC
+7980,Công An Phường 12,407/1 Đường Lê Văn Sỹ,Phường 12,Quận 3,10.788563,106.675896,CONG_AN,05_HANH_CHINH
+7982,Công An Phường 1,790 Đường Nguyễn Đình Chiểu,Phường 1,Quận 3,10.766727,106.678914,CONG_AN,05_HANH_CHINH
+8956,Ga Metro Bến Thành,"Công trường Quách Thị Trang, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh",Phường Bến Thành,Quận 1,10.77035942782286,106.6968262367994,TRAM_METRO,06_GIAO_THONG
+8957,Ga Metro Nhà hát Thành phố,"39, Lê Lợi, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",Phường Bến Nghé,Quận 1,10.77451632586621,106.70153403307076,TRAM_METRO,06_GIAO_THONG
+14658,Bảo Tàng Lịch Sử Thành Phố Hồ Chí Minh,2 Đường Nguyễn Bỉnh Khiêm,Phường Bến Nghé,Quận 1,10.787728,106.704544,BAO_TANG,07_GIAI_TRI
+14662,Bảo Tàng Chiến Dịch Hồ Chí Minh,2 Đường Lê Duẩn,Phường Bến Nghé,Quận 1,10.786756,106.704431,BAO_TANG,07_GIAI_TRI

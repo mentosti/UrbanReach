@@ -1,0 +1,34 @@
+# 30-POI stratified validation, run live in real Chrome 2026-06-27 (across all districts,
+# generic names, no-district bus stops, chains, landmarks). Columns are the POST-FIX results
+# (extract_core.js rebuilt after this run). "before_fix" notes what the first pass returned.
+id2,poiType,rating,n_reviews,matched_name,matched_type,matched_addr,dist_m,accepted_by,mode,verdict,before_fix
+9231,TRAM_XE_BUYT,,,,,,,,feed,NaN-correct (transit type; also excluded from scrape),WRONG-was-3.9-apartment-via-near
+11023,TRAM_XE_BUYT,,,,,,,,feed,NaN-correct (transit type; also excluded from scrape),WRONG-was-4.7-restaurant-via-near
+12815,TRAM_XE_BUYT,,,,,,,,panel,NaN-correct (excluded from scrape),NaN
+1891,NGAN_HANG,,,,,,,,feed,NaN-safe,NaN
+2807,NGAN_HANG,1.4,17,PGD Khánh Hội - CN Nam Sài Gòn - BIDV,Bank,,,type,panel,OK-panel-branch,same
+3469,NGAN_HANG,5,2,NCB Cộng Hòa,Bank,18H Cộng Hòa,33,type+addr+near,feed,CORRECT,same
+352,CUA_HANG_TIEN_LOI,2.4,133,Familymart,Convenience store,90 Bình Quới,12,type+addr+near,feed,CORRECT,same
+1005,CUA_HANG_TIEN_LOI,,,,,,,,feed,NaN-correct (defunct chain),NaN
+8970,TRAM_XANG,,,,,,,,feed,NaN-safe,NaN
+1625,SIEU_THI,,,,,,,,feed,NaN-safe,NaN
+1724,SIEU_THI,4,4660,Lotte Mart,Hypermarket,968 3 Tháng 2,55,type+near,feed,CORRECT,same
+0,CHO,5,2,Chợ Phước Long B,Market,Chợ Đ. Đỗ Xuân Hợp,16,type+addr+near,feed,CORRECT,same
+176,CHO,,,,,,,,feed,NaN-safe-generic,NaN
+14691,CONG_VIEN,,,,,,,,feed,NaN-correct (permanently closed -> excluded),WRONG-was-4.3-closed-park
+15025,CONG_VIEN,4.4,435,Công Viên Bình Phú,Park,,,type,panel,OK-panel-generic,same
+4209,BENH_VIEN,2.2,35,Khu Điều Trị Kĩ Thuật Cao Bệnh Viện Ung Bướu,Cancer treatment center,47 Nguyễn Huy Lượng,34,addr+near,feed,RIGHT-COMPLEX-sub-listing,same
+4272,BENH_VIEN,,,,,,,,feed,NaN-safe,NaN
+4337,PHONG_KHAM,3.1,162,Phòng khám đa khoa An Phúc,Medical clinic,502-504 Nguyễn Chí Thanh,771,type+addr,feed,CORRECT (addr now matches after STOP fix),was-type-only
+4752,TRUONG_MAM_NON,,,,,,,,feed,NaN-correct (generic name no longer false-matches),WRONG-was-4.9-different-kindergarten
+5644,TRUONG_MAM_NON,5,36,Trường Mầm Non Mầm Xanh,Kindergarten,62 D. Cát Lợi,1,type+addr+near,feed,CORRECT,same
+7721,TRUONG_THPT,,,,,,,,feed,NaN-safe-possible-miss,NaN
+7301,TRUONG_THCS,,,,,,,,panel,NaN-safe (right school no rating found),NaN
+6509,TRUONG_TH,,,,,,,,feed,NaN-safe,NaN
+4566,DAI_HOC,2.8,16,Đại Học Nguyễn Tất Thành NTT CS Tôn Thất Thuyết,University,38 Tôn Thất Thuyết,9,type+addr+near,feed,CORRECT,same
+4476,CAO_DANG,3.8,10,Trường Cao Đẳng Đại Việt Sài Gòn Xưởng Thực Hành Cơ Khí,Education center,24 Chu Mạnh Trinh,10,addr+near,feed,RIGHT-COMPLEX-sub-listing,same
+1816,TRUNG_TAM_THUONG_MAI,4.2,368,GOLDEN PLAZA BUILDING RESIDENCE,Office space rental agency,465 Đ. Hồng Bàng,28,addr+near,feed,CORRECT-right-building,same
+14659,BAO_TANG,4.7,2119,Dragon House Harbor - Ho Chi Minh Museum,History museum,1 Đ. Nguyễn Tất Thành,102,type+addr+near,feed,CORRECT-english-name,same-now-addr-corroborated
+15356,KHU_DU_LICH,4.3,22650,Suoi Tien Theme Park,Amusement park,120 Song Hành Xa Lộ Hà Nội,389,type,feed,CORRECT-english-name,same
+7974,CONG_AN,2.7,70,Police Tan Chanh Hiep Ward,Public safety office,,,type,panel,CORRECT-english-name,was-name-now-type
+8440,CONG_SO,2.8,12,290 (Ủy ban nhân dân phường 10) Âu Cơ,,,92,near,feed,CORRECT-right-office,same

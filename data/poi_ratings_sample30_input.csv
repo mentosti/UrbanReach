@@ -1,0 +1,31 @@
+﻿id2,Title,address,phuongxa,thanhphoquanhuyen,lat,long,poiType,poiCat
+9231,Chung cư XI Riverview Palace,,,,10.817397,106.730777,TRAM_XE_BUYT,06_GIAO_THONG
+11023,Tôn Thất Tùng,,,,10.768761,106.690469,TRAM_XE_BUYT,06_GIAO_THONG
+12815,Nguyễn Cửu Phú,,,,10.697256,106.579925,TRAM_XE_BUYT,06_GIAO_THONG
+1891,Ngân Hàng Thương Mại Cổ Phần Ngoại Thương Việt Nam Vietcombank,"Quốc Lộ 50, Xã Bình Hưng, Huyện Bình Chánh, Thành Phố Hồ Chí Minh",Xã Bình Hưng,Huyện Bình Chánh,10.730672,106.656055,NGAN_HANG,02_TAI_CHINH
+2807,Ngân Hàng Đầu Tư Và Phát Triển Việt Nam - BIDV,"14, Đường Nguyễn Trường Tộ, Phường 13, Quận 4, Thành Phố Hồ Chí Minh",Phường 13,Quận 4,10.766317,106.704431,NGAN_HANG,02_TAI_CHINH
+3469,Ngân Hàng Quốc Dân-National Citizen Bank-NCB,"Tòa nhà Sumikura Tower, Số 18H Đường Cộng Hòa, Phường 4, Quận Tân Bình, Thành Phố Hồ Chí Minh",Phường 4,Quận Tân Bình,10.801274,106.655405,NGAN_HANG,02_TAI_CHINH
+352,Family Mart,"90 Đường Bình Quới, Phường 27, Quận Bình Thạnh, Thành Phố Hồ Chí Minh",Phường 27,Quận Bình Thạnh,10.816096,106.719284,CUA_HANG_TIEN_LOI,01_MUA_SAM
+1005,Shop & Go,"7 Đường Nguyễn Duy Dương, Phường 8, Quận 5, Thành Phố Hồ Chí Minh",Phường 8,Quận 5,10.75538,106.671871,CUA_HANG_TIEN_LOI,01_MUA_SAM
+8970,Công Ty Xăng Dầu Quân Đội - Công Ty San Lắp Mặt Bằng Quang Phú - Trạm Xăng Dầu,"A6/2 Ấp 1, Đường Vĩnh Lộc, Huyện Bình Chánh, Thành Phố Hồ Chí Minh",,Huyện Bình Chánh,10.8053658547436,106.566159991265,TRAM_XANG,06_GIAO_THONG
+1625,B-smart,"99A Đường Huỳnh Khương An, Phường 5, Quận Gò Vấp, Thành Phố Hồ Chí Minh",Phường 5,Quận Gò Vấp,10.822735,106.689295,SIEU_THI,01_MUA_SAM
+1724,Lotte Mart (Cổng Lê Đại Hành),"968 Đường Ba Tháng Hai, Phường 15, Quận 11, Thành Phố Hồ Chí Minh",Phường 15,Quận 11,10.763054,106.656591,SIEU_THI,01_MUA_SAM
+0,Chợ Phước Long B,"Khu Phố 2 Đường Đỗ Xuân Hợp, Phường Phước Long B, Thành Phố Thủ Đức, Thành Phố Hồ Chí Minh",Phường Phước Long B,Thành Phố Thủ Đức,10.829216,106.768489,CHO,01_MUA_SAM
+176,Chợ,"Đường Phan Huy Ích, Phường 15, Quận Tân Bình, Thành Phố Hồ Chí Minh",Phường 15,Quận Tân Bình,10.829428,106.635838,CHO,01_MUA_SAM
+14691,Central Park,Đường Số 19,Xã Phong Phú,Huyện Bình Chánh,10.690544,106.643578,CONG_VIEN,07_GIAI_TRI
+15025,Công Viên,Đường Chung Cư Lò Gốm,Phường 11,Quận 6,10.744819,106.638868,CONG_VIEN,07_GIAI_TRI
+4209,Bệnh viện Ung Bướu,"6 Nguyễn Huy Lượng, Phường 14, Quận Bình Thạnh",Phường 14,Quận Bình Thạnh,10.805408,106.695346,BENH_VIEN,03_Y_TE
+4272,Bệnh viện chuyên khoa PTTM Á Âu,"40 Trần Hưng Đạo, Phường 7, Quận 5",Phường 7,Quận 5,10.752909,106.671038,BENH_VIEN,03_Y_TE
+4337,Phòng khám đa khoa thuộc Công ty TNHH Một thành viên Phòng khám đa khoa An Phúc,"502-504 Nguyễn Chí Thanh, Phường 7",Phường 7,Quận 10,10.762293,106.655987,PHONG_KHAM,03_Y_TE
+4752,Trường Mầm Non,Đường Cầu Kinh,Phường Tân Tạo A,Quận Bình Tân,10.755133,106.580678,TRUONG_MAM_NON,04_GIAO_DUC
+5644,Trường Mầm Non Mầm Xanh,62 Đường Dương Cát Lợi,Thị Trấn Nhà Bè,Huyện Nhà Bè,10.70156,106.740297,TRUONG_MAM_NON,04_GIAO_DUC
+7721,Trường Tiểu Học - Trung Học Cơ Sở - Trung Học Phổ Thông Ngôi Sao Nhỏ,10 Đường Số 22,Phường Bình Trị Đông B,Quận Bình Tân,10.749358,106.61333,TRUONG_THPT,04_GIAO_DUC
+7301,Trường Trung Học Cơ Sở - Trung Học Phổ Thông Hồng Đức,118 Đường Nam Hòa,Phường Phước Long A,Thành Phố Thủ Đức,10.827433,106.762961,TRUONG_THCS,04_GIAO_DUC
+6509,Trường Tiểu Học,495 Ấp Phước Hòa Quốc Lộ 22,Xã Phước Hiệp,Huyện Củ Chi,10.992613,106.448505,TRUONG_TH,04_GIAO_DUC
+4566,Đại Học Nguyễn Tất Thành,38 Đường Tôn Thất Thuyết,Phường 15,Quận 4,10.753214,106.707671,DAI_HOC,04_GIAO_DUC
+4476,Trường Cao Đẳng Đại Việt Sài Gòn,12 Đường Chu Mạnh Trinh,Phường Bình Thọ,Thành Phố Thủ Đức,10.848331,106.766613,CAO_DANG,04_GIAO_DUC
+1816,Golden Plaza,"Đường Hồng Bàng, Phường 14, Quận 5, Thành Phố Hồ Chí Minh",Phường 14,Quận 5,10.753759,106.654864,TRUNG_TAM_THUONG_MAI,01_MUA_SAM
+14659,Bảo Tàng Hồ Chí Minh,01 Đường Nguyễn Tất Thành,Phường 13,Quận 4,10.767612,106.706135,BAO_TANG,07_GIAI_TRI
+15356,Khu Du Lịch Suối Tiên,,Phường Tân Phú,Thành Phố Thủ Đức,10.86309578,106.8015039,KHU_DU_LICH,07_GIAI_TRI
+7974,Công An Phường Tân Chánh Hiệp,289 Đường Huỳnh Thị Hai,Phường Tân Chánh Hiệp,Quận 12,10.867309,106.627314,CONG_AN,05_HANH_CHINH
+8440,Đảng Ủy - Hội Đồng Nhân Dân - Ủy Ban Nhân Dân Phường 10,290 Đường Âu Cơ,Phường 10,Quận Tân Bình,10.775422,106.647612,CONG_SO,05_HANH_CHINH

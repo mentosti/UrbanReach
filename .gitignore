@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual envs — broken NTFS venvs; .venv site-packages still used via PYTHONPATH (see CLAUDE.md)
+myPy/venv/
+myPy/.venv/
+myPy/.idea/
+
+# Node / scraper runtime state
+node_modules/
+data_acquisition/scrape_ratings/.gmaps-profile/
+
+# Generated artifacts — rebuild via run_gen.sh / pipeline
+app_data/
+outputs/
+static/tiles/
+
+# Heavy source data — whitelist only ratings state + small lookup tables
+data/*
+!data/poi_ratings*.csv
+!data/populationAge_v1.csv
+!data/wardCensusByWardHex.csv
+!data/wardGeojsonByWardHex.csv
+!data/dfColsOfPOIs.csv
+
+# Local-only config
+.claude/settings.local.json

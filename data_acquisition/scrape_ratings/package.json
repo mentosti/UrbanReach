@@ -1,0 +1,14 @@
+{
+  "name": "urbanreach-rating-scraper",
+  "version": "1.0.0",
+  "description": "Scrape Google knowledge-panel ratings for UrbanReach POIs using Puppeteer.",
+  "private": true,
+  "scripts": {
+    "test": "node scrape_ratings.js --test",
+    "scrape": "node scrape_ratings.js"
+  },
+  "dependencies": {
+    "puppeteer-real-browser": "^1.3.18"
+  },
+  "comment_optionalDeps": "For hands-off CAPTCHA solving (option B), also: npm i puppeteer-extra-plugin-recaptcha, then set env TWOCAPTCHA_KEY."
+}

@@ -1,0 +1,15 @@
+id2,rating,n_reviews,matched_name,matched_type,matched_addr,matched_dist_m,accepted_by,mode,source,query,fetched_at
+17,4.2,2661,Asiana Food Town (Chợ Ẩm Thực Dưới Lòng Đất),Food court,,28,near,panel,google_maps,Chợ Ẩm Thực Châu Á Dưới Lòng Đất - Asian Food Town Phường Phạm Ngũ Lão Quận 1,2026-06-08
+50,4.3,20,Chợ Bàn Cờ,Market,,,type,panel,google_maps,Chợ Bàn Cờ Phường 3 Quận 3,2026-06-08
+2198,3,3,SeABank PGD Quận 1,Bank,,,type,panel,google_maps,Ngân Hàng Đông Nam Á - SeABank Phường Tân Định Quận 1,2026-06-08
+2199,,,,,,,,feed,google_maps,Ngân Hàng Quốc Dân - NCB - Phòng Giao Dịch Trần Quang Khải Phường Tân Định Quận 1,2026-06-08
+4216,5,1619,Bệnh viện Răng hàm mặt – Phẫu thuật thẩm mỹ Worldwide,Hospital,,,type,panel,google_maps,Bệnh viện Phẫu thuật thẩm mỹ - Răng hàm mặt Worldwide tp.HCM Phường Phạm Ngũ Lão Quận 1,2026-06-08
+4221,4.2,1028,Sai Gon ENT Hospital,Hospital,,21,type+near,feed,google_maps,Bệnh viện Tai Mũi Họng Sài Gòn Phường Cầu Ông Lãnh Quận 1,2026-06-08
+4479,,,,,,,,feed,google_maps,Trường Cao Đẳng FPT Phường Võ Thị Sáu Quận 3,2026-06-08
+4480,,,,,,,,feed,google_maps,Trường Cao Đẳng Đại Việt Sài Gòn Phường Võ Thị Sáu Quận 3,2026-06-08
+7980,,,,,,,,panel,google_maps,Công An Phường 12 Quận 3,2026-06-08
+7982,,,,,,,,panel,google_maps,Công An Phường 1 Quận 3,2026-06-08
+8956,4.6,2417,Ga Metro Bến Thành,Metropolitan train company,,,name,panel,google_maps,Ga Metro Bến Thành Phường Bến Thành Quận 1,2026-06-08
+8957,4.7,402,Ho Chi Minh Opera House Station,Metropolitan train company,39 Lê Lợi,7,addr+near,feed,google_maps,Ga Metro Nhà hát Thành phố Phường Bến Nghé Quận 1,2026-06-08
+14658,4.5,4089,HCMC History Museum,History museum,2 Nguyễn Bỉnh Khiêm,44,type+near,feed,google_maps,Bảo Tàng Lịch Sử Thành Phố Hồ Chí Minh Phường Bến Nghé Quận 1,2026-06-08
+14662,4.3,396,Ho Chi Minh Campaign Museum,War museum,,,type,panel,google_maps,Bảo Tàng Chiến Dịch Hồ Chí Minh Phường Bến Nghé Quận 1,2026-06-08
