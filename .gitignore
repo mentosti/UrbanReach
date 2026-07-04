@@ -19,6 +19,7 @@ static/tiles/
 # Heavy source data — whitelist only ratings state + small lookup tables
 data/*
 !data/poi_ratings*.csv
+!data/poi_ratings_sample42_evidence.jsonl
 !data/populationAge_v1.csv
 !data/wardCensusByWardHex.csv
 !data/wardGeojsonByWardHex.csv
