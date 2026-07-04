@@ -105,7 +105,10 @@ async function launch() {
   fs.mkdirSync(OPT.profile, { recursive: true });
   ({ browser, page } = await connect({
     headless: OPT.headless,
-    turnstile: true,
+    // turnstile:false — the auto-clicker is for Cloudflare checkboxes (Google never
+    // serves Turnstile) and it clicks things on Maps' "claim this business" overlays,
+    // popping business.google.com tabs open all run long
+    turnstile: false,
     args: ['--lang=en-US,en'],
     customConfig: { userDataDir: OPT.profile },
     connectOption: { defaultViewport: { width: 1366, height: 900 } },
@@ -317,6 +320,14 @@ function waitForEnter(msg) {
     if (fs.existsSync(STOP_FILE)) { console.log('\nSTOP file found — exiting cleanly (resumable).'); break; }
     if (i > 0 && i % PAGE_RECYCLE === 0) await freshPage();
     if (i > 0 && i % BROWSER_RECYCLE === 0) await restartBrowser('scheduled recycle');
+    // close any tab something popped open (claim-flow links etc.) — cheap, every 25
+    if (i > 0 && i % 25 === 0) {
+      try {
+        for (const other of await browser.pages()) {
+          if (other !== page) { try { await other.close(); } catch (_) {} }
+        }
+      } catch (_) {}
+    }
 
     const p = pois[i];
     const primary = [p.Title, p.phuongxa, p.thanhphoquanhuyen].filter(Boolean).join(' ');
