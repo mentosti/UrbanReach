@@ -1,0 +1,43 @@
+id2,rating,n_reviews,matched_name,matched_type,matched_addr,matched_dist_m,accepted_by,confidence,place_key,place_url,mode,status,query,query_tag,note,fetched_at,matcher_version,source
+9231,,,,,,,,,,,feed,ok,Chung cư XI Riverview Palace,primary,,2026-07-03T06:39:46.304Z,4,google_maps
+11023,,,,,,,,,,,feed,ok,Tôn Thất Tùng,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+12815,,,,,,,,,,,panel,ok,Nguyễn Cửu Phú,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+1891,,,,,,,,,,,feed,ok,Ngân Hàng Thương Mại Cổ Phần Ngoại Thương Việt Nam Vietcombank Xã Bình Hưng Huyện Bình Chánh,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+2807,,,,,,,,,,,panel,ok,Ngân Hàng Đầu Tư Và Phát Triển Việt Nam - BIDV Phường 13 Quận 4,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+3469,5,2,NCB Cộng Hòa - Ngân hàng Quốc Dân,Bank,18H Cộng Hòa,33,type+addr+near,A,0x317529379c36c9a1:0x788c1484df9dcee4,!1s0x317529379c36c9a1:0x788c1484df9dcee4!3d10.8015733!4d106.6553839,feed,ok,Ngân Hàng Quốc Dân-National Citizen Bank-NCB Phường 4 Quận Tân Bình,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+352,2.4,133,Familymart,Convenience store,90 Bình Quới,12,type+addr+near,A,0x3175289c234b4d29:0x220957d68dd88bef,!1s0x3175289c234b4d29:0x220957d68dd88bef!3d10.816056!4d106.719382,feed,ok,Family Mart Phường 27 Quận Bình Thạnh,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+1005,,,,,,,,,,,feed,ok,Shop & Go Phường 8 Quận 5,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+8970,,,,,,,,,,,feed,ok,Công Ty Xăng Dầu Quân Đội - Công Ty San Lắp Mặt Bằng Quang Phú - Trạm Xăng Dầu Huyện Bình Chánh,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+1625,,,,,,,,,,,feed,ok,B-smart Phường 5 Quận Gò Vấp,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+1724,4,4663,Lotte Mart,Hypermarket,"Tòa nhà EverRich, 968 3 Tháng 2",55,type+near,A,0x31752eec6a7dec19:0x444c91a8858d9b95,!1s0x31752eec6a7dec19:0x444c91a8858d9b95!3d10.7635007!4d106.6568144,feed,ok,Lotte Mart (Cổng Lê Đại Hành) Phường 15 Quận 11,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+0,5,2,Chợ Phước Long B,Market,Chợ Đ. Đỗ Xuân Hợp,16,type+addr+near,A,0x3175270014d26535:0x9cc08d3a77dcc548,!1s0x3175270014d26535:0x9cc08d3a77dcc548!3d10.829243!4d106.768629,feed,ok,Chợ Phước Long B Phường Phước Long B Thành Phố Thủ Đức,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+176,,,,,,,,,,,feed,ok,Chợ Phường 15 Quận Tân Bình,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+14691,,,,,,,,,,,feed,ok,Central Park Xã Phong Phú Huyện Bình Chánh,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+15025,4.4,436,Công Viên Bình Phú,Park,,747,type,B,0x31752e79ab9de55b:0x266358d2a85b1a8b,!1s0x31752e79ab9de55b:0x266358d2a85b1a8b!3d10.7417608!4d106.6327796,panel,ok,Công Viên Phường 11 Quận 6,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4209,2.3,36,Khu Điều Trị Kĩ Thuật Cao Bệnh Viện Ung Bướu,Cancer treatment center,47 Nguyễn Huy Lượng,34,type+addr+near,A,0x317528c6b5e90333:0x62c264863817e57e,!1s0x317528c6b5e90333:0x62c264863817e57e!3d10.8053981!4d106.6956564,feed,ok,Bệnh viện Ung Bướu Phường 14 Quận Bình Thạnh,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4272,,,,,,,,,,,feed,ok,Bệnh viện chuyên khoa PTTM Á Âu Phường 7 Quận 5,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4337,3.1,162,Phòng khám đa khoa An Phúc,Medical clinic,502-504 Nguyễn Chí Thanh,771,type+addr,A,0x31752ee7464fd80d:0x8e7383efa58205f8,!1s0x31752ee7464fd80d:0x8e7383efa58205f8!3d10.7588056!4d106.6620826,feed,ok,Phòng khám đa khoa thuộc Công ty TNHH Một thành viên Phòng khám đa khoa An Phúc Phường 7 Quận 10,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4752,,,,,,,,,,,feed,ok,Trường Mầm Non Phường Tân Tạo A Quận Bình Tân,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+5644,5,36,Trường Mầm Non Mầm Xanh,Kindergarten,62 D. Cát Lợi,1,type+addr+near,A,0x3175254c96d3acaf:0xc65b8f64426ff34e,!1s0x3175254c96d3acaf:0xc65b8f64426ff34e!3d10.7015486!4d106.7402985,feed,ok,Trường Mầm Non Mầm Xanh Thị Trấn Nhà Bè Huyện Nhà Bè,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+7721,,,,,,,,,,,feed,ok,Trường Tiểu Học - Trung Học Cơ Sở - Trung Học Phổ Thông Ngôi Sao Nhỏ Phường Bình Trị Đông B Quận Bình Tân,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+7301,,,,,,,,,,,panel,ok,Trường Trung Học Cơ Sở - Trung Học Phổ Thông Hồng Đức Phường Phước Long A Thành Phố Thủ Đức,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+6509,,,,,,,,,,,feed,ok,Trường Tiểu Học Xã Phước Hiệp Huyện Củ Chi,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4566,2.8,16,Đại Học Nguyễn Tất Thành NTT CS Tôn Thất Thuyết,University,38 Tôn Thất Thuyết,9,type+addr+near,A,0x31752f71097d807f:0x9548f489db47b34a,!1s0x31752f71097d807f:0x9548f489db47b34a!3d10.753191!4d106.7077496,feed,ok,Đại Học Nguyễn Tất Thành Phường 15 Quận 4,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+4476,3.9,39,Trường Cao Đẳng Đại Việt Sài Gòn Cơ Sở Thủ Đức,Private college,1 Đoàn Kết,342,type,B,0x317527a0d5e00113:0x56ee3a08754804fe,!1s0x317527a0d5e00113:0x56ee3a08754804fe!3d10.845384!4d106.7674959,feed,ok,Trường Cao Đẳng Đại Việt Sài Gòn Phường Bình Thọ Thành Phố Thủ Đức,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+1816,4,27,Golden Plaza,Shopping mall,922 Nguyễn Trãi,87,type+near,A,0x31752ef47d74c789:0x2777b0640bc48279,!1s0x31752ef47d74c789:0x2777b0640bc48279!3d10.7529853!4d106.6547702,feed,ok,Golden Plaza Phường 14 Quận 5,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+14659,4.7,2123,Dragon House Harbor - Ho Chi Minh Museum,History museum,1 Đ. Nguyễn Tất Thành,102,type+addr+near,A,0x31752fc2e03a3215:0x4d6f6b776d84688e,!1s0x31752fc2e03a3215:0x4d6f6b776d84688e!3d10.7682488!4d106.7068028,feed,ok,Bảo Tàng Hồ Chí Minh Phường 13 Quận 4,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+15356,4.3,22664,Suoi Tien Theme Park,Amusement park,120 Song Hành Xa Lộ Hà Nội,389,type,B,0x3175275bc75f790d:0xeff189fa708d0e16,!1s0x3175275bc75f790d:0xeff189fa708d0e16!3d10.8661863!4d106.8031678,feed,ok,Khu Du Lịch Suối Tiên Phường Tân Phú Thành Phố Thủ Đức,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+7974,2.7,70,Police Tan Chanh Hiep Ward,Public safety office,,50,type+near,A,0x31752a107c0aa0bf:0x18d8c8ea8dc27449,!1s0x31752a107c0aa0bf:0x18d8c8ea8dc27449!3d10.867074!4d106.626927,panel,ok,Công An Phường Tân Chánh Hiệp Phường Tân Chánh Hiệp Quận 12,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+8440,2.8,12,290 (Ủy ban nhân dân phường 10) Âu Cơ,,,92,near,B,0x31752eb956b204bf:0xa832486ea6827144,!1s0x31752eb956b204bf:0xa832486ea6827144!3d10.7760906!4d106.6471124,feed,ok,Đảng Ủy - Hội Đồng Nhân Dân - Ủy Ban Nhân Dân Phường 10 Phường 10 Quận Tân Bình,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+361,2.3,159,FamilyMart,Convenience store,12 Mạc Đĩnh Chi,8,type+addr+near,A,0x31752f35f3a72069:0x89200e03037572eb,!1s0x31752f35f3a72069:0x89200e03037572eb!3d10.7852109!4d106.6991785,feed,ok,Cửa Hàng Family Mart Phường Đa Kao Quận 1,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+353,,,,,,,,,,,feed,ok,Cửa Hàng Tiện Lợi VinMart Phường 4 Quận Gò Vấp,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+354,,,,,,,,,,,feed,ok,VinMart+ Phường 14 Quận 4,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+362,,,,,,,,,,,feed,ok,Circle K Phường 11 Quận 6,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+363,2.9,146,Circle K Viet Nam,Convenience store,69 Nguyễn Khắc Nhu,117,type+addr+near,A,0x31752f3065120509:0x6820738ad4aaac16,!1s0x31752f3065120509:0x6820738ad4aaac16!3d10.763564!4d106.692891,feed,ok,Cửa Hàng Circle K Phường Cô Giang Quận 1,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+377,4.2,55,Co.op Food Chợ Cầu,Grocery store,916 Đ. Nguyễn Văn Quá,5,type+addr+near,A,0x3175298f390cbad9:0x7f8a596bf5a86421,!1s0x3175298f390cbad9:0x7f8a596bf5a86421!3d10.8487601!4d106.6360431,feed,ok,Cửa Hàng Thực Phẩm Co.op Food Phường Đông Hưng Thuận Quận 12,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+442,,,,,,,,,,,feed,ok,Cửa Hàng Co.op Food Phường Tân Tạo Quận Bình Tân,primary,,2026-07-03T06:39:46.305Z,4,google_maps
+384,,,,,,,,,,,feed,ok,Bs Mart Phường Bến Thành Quận 1,primary,,2026-07-03T06:39:46.306Z,4,google_maps
+421,,,,,,,,,,,feed,ok,Bsmart Phường 3 Quận 4,primary,,2026-07-03T06:39:46.306Z,4,google_maps
+391,,,,,,,,,,,feed,ok,Ministop-Cửa Hàng Tiện Lợi Phường 4 Quận 4,primary,,2026-07-03T06:39:46.306Z,4,google_maps
+449,,,,,,,,,,,feed,ok,Cửa Hàng Ministop Phường 2 Quận Tân Bình,primary,,2026-07-03T06:39:46.306Z,4,google_maps
+1925,2.7,144,Vietcombank West Saigon Branch,Bank,321-323-325 Đ. Phạm Hùng,67,type+addr+near,A,0x31752e52229ade83:0x50e66e4be02899bf,!1s0x31752e52229ade83:0x50e66e4be02899bf!3d10.7356041!4d106.672895,feed,ok,Ngân Hàng Ngoại Thương Việt Nam - Vietcombank - Chi Nhánh Tây Sài Gòn Xã Bình Hưng Huyện Bình Chánh,primary,,2026-07-03T06:39:46.306Z,4,google_maps

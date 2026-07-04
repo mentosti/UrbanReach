@@ -41,15 +41,26 @@
 - [x] Recommendations page (`pages/05_Recommendations.py`) — cluster polygons, rating colour scale, per-cluster detail, CSV export
 - [x] Rating merge into pipeline (`generate_app_data.py` joins `data/poi_ratings.csv`)
 - [x] POI export for scraper (`data_acquisition/export_pois_for_rating.py`) → `poi_ratings_input.csv`. **Scope = ALL HCMC = 9,954 POIs** (full set is 15,381; transit-point types — 5,427 bus/bike/water-bus stops — excluded by default since they have no meaningful Google rating). The 1,277 figure was only the Quận 1+3 demo.
-- [x] Puppeteer scraper (`data_acquisition/scrape_ratings/`) — logged-in approach (2026-06-08), **hardened 2026-06-27** after a 30-POI live audit found false positives. `extract_core.js` accepts only when the candidate is the SAME entity: address OR (proximity paired with type/distinctive-name) OR type+distinctive-name. Generic category words ("Trường Mầm Non", "Chợ", "Công Viên") no longer count as a name; transit points must match a transit category; permanently-closed places excluded; STOP-word fix so real street names ("Nguyễn Chí Thanh") address-match.
-- [x] **Verified live twice**: 14-POI sample (`data/poi_ratings_sample.csv`) + **30-POI stratified sample** (`data/poi_ratings_sample30.csv`, all districts/generic names/chains/landmarks). After hardening: 4 prior false positives → correctly NaN, 0 regressions, several matches improved.
+- [x] **Rebuilt 2026-07-02/03 as a two-stage pipeline** (`data_acquisition/scrape_ratings/`):
+  Stage 1 `fetch_evidence.js` stores RAW result candidates (+ stable place ids) to
+  `data/ratings/evidence.jsonl` with crash recovery / recycling / CAPTCHA backoff;
+  Stage 2 `match_ratings.js` + `match_core.js` decide offline (deterministic, re-runnable
+  in seconds, global one-listing-one-POI dedupe, A/B confidence). Old single-stage
+  scraper removed; its 2026-06-08 output archived (`poi_ratings_archive_prehardening.csv`
+  — 52% of its ratings had collapsed onto shared chain listings).
+- [x] **Verified live three times**: 14-POI sample → 30-POI stratified ground truth
+  (`poi_ratings_sample30.csv`) → **42-POI QA incl. 12 chain-heavy** (2026-07-03, matcher
+  v4, `poi_ratings_sample42_qa.csv`): 29/30 ground truth OK (1 = correct NaN on a
+  wrong-province panel), all prior WRONG cases still NaN, chains = 5 pinned accepts +
+  7 honest NaN, zero wrong branches / shared listings.
 - [ ] **YOU: run the full scrape locally** (Windows PowerShell, not WSL — needs a logged-in Chrome)
   - `python data_acquisition/export_pois_for_rating.py` (already regenerated → 9,954 POIs, all HCMC, transit excluded)
   - `cd data_acquisition/scrape_ratings && npm install` (already installed)
-  - `node scrape_ratings.js --login` (sign into Google once, press Enter — saved to `./.gmaps-profile`)
-  - `node scrape_ratings.js --test` (expect a Supermarket ~4.2 with thousands of reviews)
-  - `node scrape_ratings.js`, then `node scrape_ratings.js --retry-missing` to mop up NaNs
-    (~9,954 POIs at 2.5–5.5 s each ≈ 15–20 h wall-clock; resumable, run in chunks)
+  - `node fetch_evidence.js --login` (sign into Google once — saved to `./.gmaps-profile`)
+  - `node fetch_evidence.js --test`, then `node fetch_evidence.js --limit 200` (trial chunk)
+  - `node fetch_evidence.js` (all; resumable; ~15–20 h — run in evening chunks; create a
+    `STOP` file to exit cleanly), `node fetch_evidence.js --retry` for timeouts/empties
+  - `node match_ratings.js` (offline, instant) → check `data/ratings/match_report.txt`
   - `bash run_gen.sh` to merge → Recommendations page lights up
 
 ## 🟡 Medium priority — explicitly requested, smaller effort

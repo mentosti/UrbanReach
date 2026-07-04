@@ -203,6 +203,14 @@ async function fetchOnce(query) {
     await sleep(2500);
     ev = await page.evaluate(extractEvidence);
   }
+  // Panel candidates need coords (the wrong-branch >3km veto depends on them); the
+  // URL rewrites to /maps/place/… with !3d!4d shortly after the panel renders.
+  if (ev.mode === 'panel' && ev.cands[0] && ev.cands[0].lat == null) {
+    try {
+      await page.waitForFunction(() => /\/maps\/place\//.test(location.href), { timeout: 5000 });
+    } catch (_) {}
+    ev = await page.evaluate(extractEvidence);
+  }
   return { ev };
 }
 

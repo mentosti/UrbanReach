@@ -15,7 +15,19 @@
 // candidates are dropped; SAME-BRAND candidates (chain branches) must be pinned by
 // address or proximity — never chosen by review count.
 
-const MATCHER_VERSION = 3;
+const MATCHER_VERSION = 4;
+
+// BRANCH types: many interchangeable same-brand outlets. When the POI's own outlet
+// is missing from the results, "right type + brand name within 800m" silently grabs
+// the nearest SIBLING branch (verified live: a Ministop 724m away, a Co.op Food
+// 400m away). So these types accept only when location-pinned: address or <=150m.
+const BRANCH_TYPES = { CUA_HANG_TIEN_LOI: 1, NGAN_HANG: 1, SIEU_THI: 1, TRAM_XANG: 1 };
+
+// COMPLEX types: one entity with several Google sub-listings (theme park + its farm,
+// hospital + its high-tech wing). Same-name candidates here are NOT rival branches —
+// the ambiguity drop below must not fire (it NaN'd Suối Tiên: Farm vs Theme Park).
+const COMPLEX_TYPES = { KHU_DU_LICH: 1, CONG_VIEN: 1, BAO_TANG: 1, DAI_HOC: 1,
+  CAO_DANG: 1, BENH_VIEN: 1, TRUNG_TAM_THUONG_MAI: 1, TRAM_METRO: 1 };
 
 const NEAR_M = 150;
 const FAR_M = 600;
@@ -120,10 +132,14 @@ function decideMatch(poi, cands) {
   const poiType = (poi.poiType || '').toUpperCase();
   const allowedCats = CATEGORY_MAP[poiType] || [];
   const isInfra = !!INFRA[poiType];
+  const isBranch = !!BRANCH_TYPES[poiType];
+  const isComplex = !!COMPLEX_TYPES[poiType];
   const poiLat = Number(poi.lat), poiLng = Number(poi.long ?? poi.lng);
   const hasPoi = isFinite(poiLat) && isFinite(poiLng);
   const titleSpecific = new Set(tokSpecific(poi.Title));
   const addrTokens = new Set(tokAll(poi.address));
+  const digits = (s) => norm(s).split(' ').filter((w) => /^\d+$/.test(w));
+  const poiNums = new Set(digits(poi.address));
 
   const out = { rating: null, n_reviews: null, matched_name: '', matched_type: '',
     matched_addr: '', dist_m: null, accepted_by: '', confidence: '', place_key: '',
@@ -139,6 +155,9 @@ function decideMatch(poi, cands) {
     c.typeMatch = allowedCats.some((a) => ct.includes(a));
     c.corporate = CORPORATE_RE.test(ct);
     c.addrMatch = tokAll(c.address).filter((t) => addrTokens.has(t)).length >= 2;
+    // house number agreement — the discriminator between two places on ONE street
+    // ("502-504 Nguyễn Chí Thanh" vs "582 Nguyễn Chí Thanh" are different clinics)
+    c.houseMatch = c.addrMatch && digits(c.address).some((d) => poiNums.has(d));
     c.nameSpec = new Set(tokSpecific(c.name));
     c.specNameScore = [...c.nameSpec].filter((t) => titleSpecific.has(t)).length;
     c.brandKey = [...c.nameSpec].filter((t) => titleSpecific.has(t)).sort().join(' ');
@@ -155,9 +174,14 @@ function decideMatch(poi, cands) {
     if (hasPoi && isFinite(c.dist) && c.dist > HARD_FAR) return false;   // other-city veto
     if (c.corporate && !isInfra) return false;                           // brand/HQ listing
     if (isInfra) return c.typeMatch && (c.near || c.addrMatch);          // transit must BE transit
+    // branch chains: only a location pin proves it's THIS outlet (any mode, panel too)
+    if (isBranch) return c.addrMatch || (c.near && (c.typeMatch || c.specNameScore >= 1));
     if (c.addrMatch) return true;
     if (c.near) return c.typeMatch || c.specNameScore >= 1;
     if (c.typeMatch && c.specNameScore >= 1 && isFinite(c.dist) && c.dist <= TYPE_CAP) return true;
+    // Panel WITHOUT coords: the >3km wrong-branch veto can't fire, and bank/chain
+    // branches share the full brand name — only an address agreement is safe.
+    if (c.mode === 'panel' && hasPoi && c.lat == null) return c.addrMatch;
     if (c.mode === 'panel') return c.typeMatch || c.specNameScore >= 1;
     if (!hasPoi && c.typeMatch && c.specNameScore >= 2) return true;
     return false;
@@ -173,22 +197,26 @@ function decideMatch(poi, cands) {
   // interchangeable to a name/type test — only address or proximity can pick the
   // branch. Without either, choosing (e.g. by review count) would return some OTHER
   // branch's rating -> NaN instead.
-  const brands = {};
-  for (const c of eligible) if (c.brandKey) (brands[c.brandKey] = brands[c.brandKey] || []).push(c);
-  for (const key of Object.keys(brands)) {
-    if (brands[key].length >= 2) {
-      const pinned = brands[key].filter((c) => c.near || c.addrMatch);
-      const drop = new Set(brands[key]);
-      pinned.forEach((c) => drop.delete(c));
-      eligible = eligible.filter((c) => !drop.has(c));
-      if (!pinned.length) out.note = 'ambiguous-chain-branch';
+  // (skipped for COMPLEX types — their same-name candidates are sub-listings of one
+  // entity, not rival branches; the strength sort picks the canonical listing)
+  if (!isComplex) {
+    const brands = {};
+    for (const c of eligible) if (c.brandKey) (brands[c.brandKey] = brands[c.brandKey] || []).push(c);
+    for (const key of Object.keys(brands)) {
+      if (brands[key].length >= 2) {
+        const pinned = brands[key].filter((c) => c.near || c.addrMatch);
+        const drop = new Set(brands[key]);
+        pinned.forEach((c) => drop.delete(c));
+        eligible = eligible.filter((c) => !drop.has(c));
+        if (!pinned.length) out.note = 'ambiguous-chain-branch';
+      }
     }
   }
   if (!eligible.length) return out;
 
   // Rank by evidence strength, then distance. Review count only as the last tiebreak.
-  const strength = (c) => (c.addrMatch ? 4 : 0) + (c.near ? 3 : 0) + (c.typeMatch ? 2 : 0)
-    + Math.min(2, c.specNameScore) + (c.dist <= FAR_M ? 1 : 0);
+  const strength = (c) => (c.addrMatch ? 4 : 0) + (c.houseMatch ? 2 : 0) + (c.near ? 3 : 0)
+    + (c.typeMatch ? 2 : 0) + Math.min(2, c.specNameScore) + (c.dist <= FAR_M ? 1 : 0);
   eligible.sort((a, b) => (strength(b) - strength(a))
     || ((a.dist === b.dist) ? 0 : (a.dist - b.dist))
     || ((b.n || 0) - (a.n || 0)));

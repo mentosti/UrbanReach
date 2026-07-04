@@ -29,7 +29,14 @@ Stage 2  match_ratings.js    (seconds, no browser) -> data/poi_ratings.csv + mat
   type+distinctive name ≤800 m, or panel-trust. Guards: generic category words are not
   names; transit types must be transit; closed excluded; >3 km veto; corporate/HQ
   listings veto; off-type candidates dropped when right-type ones exist; **same-brand
-  candidates must be pinned by address/proximity, never review count**.
+  candidates must be pinned by address/proximity, never review count**. v4 (validated
+  live on 42 POIs, 2026-07-03): **BRANCH types** (convenience/bank/supermarket/gas)
+  accept only when location-pinned — otherwise the nearest *sibling* branch gets
+  grabbed when the POI's own outlet is missing; **house numbers** discriminate two
+  places on one street; **COMPLEX types** (theme park/hospital/university/mall…) are
+  exempt from the same-brand ambiguity drop (their same-name results are sub-listings
+  of one entity); panel results without coordinates need an address match (panels
+  sometimes resolve a bank query to a wrong-province branch).
 - `match_ratings.js` adds the **global dedupe**: one listing may satisfy only one POI
   (unless the claimants are within 300 m) — the closest keeps it, others re-match or NaN.
   `confidence`: A = location-pinned (address, or near+type); B = validated-but-unpinned
@@ -85,6 +92,14 @@ claude-in-chrome or `--input data/poi_ratings_sample30_input.csv --evidence <tmp
 run `match_ratings.js` against it, and require: 0 wrong entities; every prior WRONG-*
 case still NaN; no two non-co-located POIs sharing a `place_key`. Chain-heavy POIs
 (Circle K / FamilyMart / bank branches) are the class to watch.
+
+**Last QA (2026-07-03, matcher v4, live via claude-in-chrome):** 42 POIs = the 30
+ground-truth + 12 chain-heavy. Result: 29/30 ground truth OK (all four prior WRONG
+cases still NaN; the one miss is a *correct* NaN — Google panel-resolved a Quận 4
+BIDV query to a Bình Dương branch that day, which the pin rule refused). All 12
+chains: 5 accepted (8 m / 5 m / 67 m / 117 m, street+house agreement) and 7 honest
+NaN — **zero wrong branches, zero shared listings**. Artifacts: `data/poi_ratings_sample42_input.csv`,
+`data/poi_ratings_sample42_evidence.jsonl`, `data/poi_ratings_sample42_qa.csv`.
 
 ## Files
 
