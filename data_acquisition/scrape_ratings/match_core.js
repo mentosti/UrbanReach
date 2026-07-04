@@ -15,7 +15,7 @@
 // candidates are dropped; SAME-BRAND candidates (chain branches) must be pinned by
 // address or proximity — never chosen by review count.
 
-const MATCHER_VERSION = 4;
+const MATCHER_VERSION = 5;
 
 // BRANCH types: many interchangeable same-brand outlets. When the POI's own outlet
 // is missing from the results, "right type + brand name within 800m" silently grabs
@@ -63,8 +63,11 @@ const CATEGORY_MAP = {
 };
 const INFRA = { TRAM_XE_BUYT: 1, TRAM_XE_DAP: 1, TRAM_XE_BUYT_THUY: 1 };
 
-// Never the POI itself for venue types: brand/corporate/office listings.
-const CORPORATE_RE = /(corporate office|head office|headquarters|company|office space|holding)/;
+// Never the POI itself for venue types: brand/corporate/office listings. NOTE:
+// deliberately NOT a bare "company" — Google categorises real venues as
+// "Insurance company" / "Train company" etc. (a Co.opmart supermarket is tagged
+// "Insurance company"); only corporate-office wording is disqualifying.
+const CORPORATE_RE = /(corporate office|head office|headquarters|office space|holding)/;
 
 // STOP = boilerplate/admin words. ho/chi/minh/thanh/pho deliberately NOT here —
 // they are real street-name syllables ("Nguyễn Chí Thanh").

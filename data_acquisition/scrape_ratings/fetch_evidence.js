@@ -59,6 +59,12 @@ const SCHEMA = 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const jitter = () => OPT.minDelay + Math.random() * (OPT.maxDelay - OPT.minDelay);
 
+// puppeteer-real-browser's page controller races on target-close ("Requesting main
+// frame too early!") — an async throw must not kill a 15-hour run. The main loop's
+// own error handling relaunches Chrome if the browser actually died.
+process.on('uncaughtException', (e) => console.log('  [uncaught]', String(e && e.message || e).slice(0, 140)));
+process.on('unhandledRejection', (e) => console.log('  [unhandled]', String(e && e.message || e).slice(0, 140)));
+
 // ---------------------------------------------------------------- CSV / JSONL
 function parseCSV(text) {
   const rows = []; let f = '', row = [], q = false;
@@ -203,13 +209,20 @@ async function fetchOnce(query) {
     await sleep(2500);
     ev = await page.evaluate(extractEvidence);
   }
-  // Panel candidates need coords (the wrong-branch >3km veto depends on them); the
-  // URL rewrites to /maps/place/… with !3d!4d shortly after the panel renders.
+  // Panel candidates need coords (the wrong-branch >3km veto and the branch-type
+  // pin depend on them). Shortly after the panel renders the URL gains either a
+  // /maps/place/…!3d!4d form or an @lat,lng map-center (centred on the place).
   if (ev.mode === 'panel' && ev.cands[0] && ev.cands[0].lat == null) {
-    try {
-      await page.waitForFunction(() => /\/maps\/place\//.test(location.href), { timeout: 5000 });
-    } catch (_) {}
+    // poll location.href via evaluate — page.url() (CDP frame state) can go stale
+    // under the rebrowser patch, and in-page waitForFunction races there too
+    for (let i = 0; i < 16; i++) {
+      const u = await page.evaluate(() => location.href).catch((e) => 'ERR:' + e.message.slice(0, 60));
+      if (process.env.DEBUG_FETCH) console.log(`    [poll ${i}] ${String(u).slice(0, 100)}`);
+      if (/\/maps\/place\/|@-?\d+\.\d+,-?\d+\.\d+/.test(u)) break;
+      await sleep(500);
+    }
     ev = await page.evaluate(extractEvidence);
+    if (process.env.DEBUG_FETCH) console.log('    [re-extract]', JSON.stringify(ev.cands[0]).slice(0, 200));
   }
   return { ev };
 }
@@ -255,6 +268,7 @@ function waitForEnter(msg) {
     await waitForEnter('Press Enter when signed in to save the session and exit... ');
     console.log('Session saved to', OPT.profile);
     await closeBrowser();
+    process.exit(0);
     return;
   }
 
@@ -272,6 +286,7 @@ function waitForEnter(msg) {
       address: '497 Lý Thường Kiệt', lat: 10.7601535, long: 106.6614574,
     }, rec.cands.map((c) => ({ ...c, mode: rec.mode }))));
     await closeBrowser();
+    process.exit(0);
     return;
   }
 
@@ -352,4 +367,5 @@ function waitForEnter(msg) {
   console.log(`\nDone. ok=${ok} empty=${empty} err=${bad}. Evidence: ${OPT.evidence}`);
   console.log('Next: node match_ratings.js   (offline, instant, re-runnable)');
   await closeBrowser();
+  process.exit(0);   // the crash guard keeps node alive on dangling CDP handles otherwise
 })();
