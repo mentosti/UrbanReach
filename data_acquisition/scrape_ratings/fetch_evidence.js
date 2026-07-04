@@ -130,8 +130,12 @@ async function freshPage() {
   try {
     const p = await browser.newPage();
     await p.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
-    const old = page; page = p;
-    try { if (old && !old.isClosed()) await old.close(); } catch (_) {}
+    page = p;
+    // sweep ALL other tabs, not just the previous one — a close that failed on the
+    // rebrowser race would otherwise leak a tab every recycle, for hours
+    for (const other of await browser.pages()) {
+      if (other !== p) { try { await other.close(); } catch (_) {} }
+    }
   } catch (e) { await restartBrowser('newPage failed: ' + e.message); }
 }
 
