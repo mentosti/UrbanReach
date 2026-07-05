@@ -20,6 +20,7 @@ static/tiles/
 data/*
 !data/poi_ratings*.csv
 !data/poi_ratings_sample42_evidence.jsonl
+!data/dfAllPOIs_BD.csv
 !data/populationAge_v1.csv
 !data/wardCensusByWardHex.csv
 !data/wardGeojsonByWardHex.csv
