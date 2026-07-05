@@ -31,3 +31,9 @@ data/*
 !data/ratings/
 data/ratings/*
 !data/ratings/match_report.txt
+!data/BD_boundary.geojson
+!data/BD_old_districts.geojson
+!data/BD_old_wards.geojson
+!data/BD_wards_summary.csv
+!data/wardGeoJson_BD/
+!data/BinhDuong_Hexagon_Centroids.csv

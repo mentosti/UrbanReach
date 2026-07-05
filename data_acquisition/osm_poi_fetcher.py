@@ -28,6 +28,7 @@ Notes:
   (04_GIAO_DUC) are unaffected by a wrong level.
 """
 import argparse
+import json
 import os
 import re
 import time
@@ -40,9 +41,23 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), 'data')
 OUT_CSV = os.path.join(DATA_DIR, 'dfAllPOIs_BD.csv')
 OUT_PKL = os.path.join(DATA_DIR, 'dfAllPOIs_BD.pkl')
+BOUNDARY = os.path.join(DATA_DIR, 'BD_boundary.geojson')
 
-SOUTH, WEST, NORTH, EAST = 10.75, 106.55, 11.35, 107.0
-BBOX = f'({SOUTH},{WEST},{NORTH},{EAST})'
+# bbox: derived from the former-province polygon when available (the plan's
+# original hardcoded bbox cut off western/northern BD and pulled in dense
+# northern-HCMC/Biên Hòa instead); hardcoded fallback for a cold start.
+BD_POLY = None
+if os.path.exists(BOUNDARY):
+    from shapely.geometry import shape as _shape
+    from shapely.prepared import prep as _prep
+    with open(BOUNDARY, encoding='utf-8') as _f:
+        _geom = _shape(json.load(_f)['features'][0]['geometry'])
+    BD_POLY = _prep(_geom)
+    _w, _s, _e, _n = _geom.bounds
+    SOUTH, WEST, NORTH, EAST = _s - 0.01, _w - 0.01, _n + 0.01, _e + 0.01
+else:
+    SOUTH, WEST, NORTH, EAST = 10.75, 106.55, 11.35, 107.0
+BBOX = f'({SOUTH:.4f},{WEST:.4f},{NORTH:.4f},{EAST:.4f})'
 
 MIRRORS = [
     'https://overpass-api.de/api/interpreter',
@@ -108,18 +123,22 @@ TYPE_TO_CAT = {t: c for c, ts in POI_CATEGORIES.items() for t in ts}
 ID_BASE = 100000  # HCMC ids stop far below this
 
 
-def _post(query):
-    """POST a query, trying each mirror until one succeeds."""
+def _post(query, rounds=4):
+    """POST a query, cycling mirrors with backoff (mirrors throttle bursts with 504s)."""
     last = None
-    for url in MIRRORS:
-        try:
-            r = requests.post(url, data={'data': query}, headers=HEADERS, timeout=180)
-            if r.status_code == 200:
-                return r.json()
-            last = f'{url} -> HTTP {r.status_code}'
-        except Exception as e:  # noqa: BLE001 — try next mirror on any failure
-            last = f'{url} -> {e}'
-        time.sleep(3)
+    for attempt in range(rounds):
+        for url in MIRRORS:
+            try:
+                r = requests.post(url, data={'data': query}, headers=HEADERS, timeout=180)
+                if r.status_code == 200:
+                    return r.json()
+                last = f'{url} -> HTTP {r.status_code}'
+            except Exception as e:  # noqa: BLE001 — try next mirror on any failure
+                last = f'{url} -> {e}'
+            time.sleep(3)
+        wait = 30 * (attempt + 1)
+        print(f'    mirrors busy ({last}); retrying in {wait}s...')
+        time.sleep(wait)
     raise RuntimeError(f'all Overpass mirrors failed: {last}')
 
 
@@ -239,6 +258,11 @@ def main():
         time.sleep(2)  # be polite to the mirrors
 
     df = pd.DataFrame(rows)
+    if BD_POLY is not None:
+        from shapely.geometry import Point
+        keep = df.apply(lambda r: BD_POLY.contains(Point(r['long'], r['lat'])), axis=1)
+        print(f'  clip to former-BD polygon: {int(keep.sum()):,} kept, {int((~keep).sum()):,} outside')
+        df = df[keep].reset_index(drop=True)
     df, dropped = dedupe(df)
     df = df.sort_values(['poiCat', 'poiType', 'Title']).reset_index(drop=True)
     df.insert(0, 'id2', df.index + ID_BASE)
