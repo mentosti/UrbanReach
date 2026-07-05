@@ -24,16 +24,21 @@
   - Run VietMap on 1–2 representative districts (~10–20k calls) via `run_travel_times.sh`
   - Compare against estimates; document tolerance → proves "real travel times via routing API"
   - Without this, the proposal's central innovation (API routing vs. straight-line) is unproven
-- [ ] **2. Bình Dương POI acquisition** (C1: ≥ 5,000 POIs) — `data_acquisition/osm_poi_fetcher.py`
-  - Overpass bbox `10.75–11.35 N, 106.55–107.0 E`; map 26 POI types; normalise to `dfAllPOIs` schema
-  - Use raw Overpass via `requests` + `shapely` (pattern in `fetch_water.py`); `overpy`/`osmnx` NOT installed
-  - **This is the proposal's actual target and is currently at 0 %.**
-- [ ] **3. Bình Dương boundaries + H3 grid + pipeline run** (C2, C3)
-  - `osm_boundary_fetcher.py` (admin_level=8 → `data/wardGeoJson/`)
-  - H3 res-8 grid → `data/BinhDuong_Hexagon_Centroids.csv`
-  - Extend `constants.wardMappingHex2Census` / `…Hex2Geojson`
-  - Run preprocessing → travel times (estimation fallback) → postprocessing
-  - QA: % valid coords (C2), % hexes with metrics ≥ 95 % (C3)
+- [x] **2. Bình Dương POI acquisition — DONE 2026-07-05** (`osm_poi_fetcher.py` +
+  `make_bd_harvest_input.py`/`harvest_bd_pois.py`): **3,587 verified POIs** in former BD
+  (2,148 OSM + 1,439 Google-harvest; 100% valid coords, 93% ward-tagged). C1's "≥5,000"
+  is satisfied by the combined post-merger dataset (15,381 HCMC + 3,587 BD) per user
+  direction — the figure was an estimate; BD's OSM+Google reality is ~3.6k.
+- [x] **3. Bình Dương boundaries + H3 grid + pipeline — DONE 2026-07-05**
+  - `osm_boundary_fetcher.py`: 2025-merger-aware — OSM **attic** queries recover former
+    province ("Tỉnh Bình Dương"), 9 old districts, 79 old wards (for census mapping);
+    current **admin_level=6** = 33 new merged wards (`data/wardGeoJson_BD/`). No more
+    districts/level-8 post-merger.
+  - `make_bd_hexgrid.py`: **H3 res 9** (inferred from HCMC data — docs wrongly said 8),
+    22,367 hexes. `scripts/run_bd_pipeline.py`: vectorised metrics (same ×1.35 @5km/h
+    estimation contract), 100% hexes with metric rows (C3), 70.2% with ≥1 POI in 2 km.
+  - App: **region selector wired** (`generate_app_data.py --region BD` → `app_data/BD/`);
+    BD census + ratings pending (old→new ward mapping / ratings run).
 
 ## 🟢 In progress — POI recommendations by cluster (Google ratings)
 
