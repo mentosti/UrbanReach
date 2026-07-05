@@ -47,6 +47,7 @@ const OPT = {
   limit: parseInt(getOpt('--limit', '0'), 10),
   minDelay: parseInt(getOpt('--min-delay', '2500'), 10),
   maxDelay: parseInt(getOpt('--max-delay', '5500'), 10),
+  scrolls: parseInt(getOpt('--scrolls', '1'), 10),   // feed scroll depth; higher for POI harvesting
   input: resolveData(getOpt('--input', 'poi_ratings_input.csv')),
   evidence: resolveData(getOpt('--evidence', path.join('ratings', 'evidence.jsonl'))),
   profile: path.isAbsolute(getOpt('--profile', '')) ? getOpt('--profile', '')
@@ -204,7 +205,7 @@ async function fetchOnce(query) {
   // Feed cards lazy-render: nudge the list so more candidates materialise.
   let ev = await page.evaluate(extractEvidence);
   if (ev.mode === 'feed') {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 * OPT.scrolls; i++) {
       await page.evaluate(() => {
         const feed = document.querySelector('[role="feed"], [role="main"]');
         if (feed) feed.scrollBy(0, 600);
