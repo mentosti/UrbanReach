@@ -311,6 +311,19 @@ else:
     dfWardFull = dfWardMetrics.copy()
     for c in ('pop_total', 'pct_elderly', 'pct_children', 'pct_working'):
         dfWardFull[c] = pd.NA
+    # BD ward population: official 2025 merger-resolution figures per NEW ward
+    # (data_acquisition/fetch_bd_ward_population.py). Age structure has no
+    # per-ward source yet, so pct_* stay NaN. Vintage differs from HCMC (2019).
+    bd_pop_path = os.path.join(DATA_DIR, 'BD_new_ward_population.csv')
+    if os.path.exists(bd_pop_path):
+        dfBDPop = pd.read_csv(bd_pop_path)
+        pop_map = dict(zip(dfBDPop['new_ward'],
+                           dfBDPop['pop_resolution'].fillna(dfBDPop['pop_2019_mapped'])))
+        dfWardFull['pop_total'] = (dfWardFull['wardDistHex']
+                                   .str.split(' - ').str[0].map(pop_map))
+        n = dfWardFull['pop_total'].notna().sum()
+        print(f"  BD ward population joined: {n}/{len(dfWardFull)} wards "
+              f"(official 2025 resolution figures)")
 
 # ---------------------------------------------------------------------------
 # 11. Compute composite metrics at ward level

@@ -1,0 +1,91 @@
+﻿old_ward,old_district,new_ward,frac_of_old_area
+Phường Đông Hòa,Thành phố Dĩ An,Phường Đông Hòa,1.0
+Phường Phú Cường,Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,1.0
+Phường Bình Thắng,Thành phố Dĩ An,Phường Đông Hòa,1.0
+Phường Bình An,Thành phố Dĩ An,Phường Đông Hòa,1.0
+Phường Chánh Nghĩa,Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,1.0
+Phường Phú Hòa,Thành phố Thủ Dầu Một,Phường Phú Lợi,1.0
+Phường Phú Thọ,Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,0.9969
+Phường Dĩ An,Thành phố Dĩ An,Phường Dĩ An,0.9999
+Phường An Bình,Thành phố Dĩ An,Phường Dĩ An,0.9991
+Phường Tương Bình Hiệp,Thành phố Thủ Dầu Một,Phường Chánh Hiệp,0.9997
+Phường Chánh Mỹ,Thành phố Thủ Dầu Một,Phường Chánh Hiệp,0.728
+Phường Chánh Mỹ,Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,0.272
+Phường Hiệp Thành,Thành phố Thủ Dầu Một,Phường Phú Lợi,0.7299
+Phường Hiệp Thành,Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,0.269
+Phường Tân An,Thành phố Thủ Dầu Một,Phường Phú An,1.0
+Phường Hiệp An,Thành phố Thủ Dầu Một,Phường Phú An,0.7482
+Phường Hiệp An,Thành phố Thủ Dầu Một,Phường Chánh Hiệp,0.2518
+Phường Định Hòa,Thành phố Thủ Dầu Một,Phường Chánh Hiệp,0.9963
+Phường Hòa Phú,Thành phố Thủ Dầu Một,Phường Bình Dương,0.9985
+Phường Phú Mỹ,Thành phố Thủ Dầu Một,Phường Bình Dương,0.9981
+Phường Tân Đông Hiệp,Thành phố Dĩ An,Phường Dĩ An,0.5386
+Phường Tân Đông Hiệp,Thành phố Dĩ An,Phường Tân Đông Hiệp,0.4614
+Phường Tân Bình,Thành phố Dĩ An,Phường Tân Đông Hiệp,0.9999
+Phường Phú Lợi,Thành phố Thủ Dầu Một,Phường Phú Lợi,0.9999
+Phường Phú Tân,Thành phố Thủ Dầu Một,Phường Bình Dương,1.0
+Phường Lái Thiêu,Thành phố Thuận An,Phường Lái Thiêu,0.9993
+Phường Vĩnh Phú,Thành phố Thuận An,Phường Bình Hòa,0.6817
+Phường Vĩnh Phú,Thành phố Thuận An,Phường Lái Thiêu,0.3179
+Phường Bình Hòa,Thành phố Thuận An,Phường Bình Hòa,1.0
+Phường An Phú,Thành phố Thuận An,Phường An Phú,1.0
+Phường Bình Chuẩn,Thành phố Thuận An,Phường An Phú,0.517
+Phường Bình Chuẩn,Thành phố Thuận An,Phường Thuận Giao,0.4809
+Phường Thuận Giao,Thành phố Thuận An,Phường Thuận Giao,1.0
+Phường Bình Nhâm,Thành phố Thuận An,Phường Lái Thiêu,1.0
+Xã An Sơn,Thành phố Thuận An,Phường Thuận An,0.9998
+Phường Hưng Định,Thành phố Thuận An,Phường Thuận An,1.0
+Phường An Thạnh,Thành phố Thuận An,Phường Thuận An,0.9832
+Xã Bạch Đằng,Thành phố Tân Uyên,Phường Tân Uyên,0.9954
+Xã Thạnh Hội,Thành phố Tân Uyên,Phường Tân Khánh,0.9965
+Phường Uyên Hưng,Thành phố Tân Uyên,Phường Tân Uyên,0.9989
+Phường Khánh Bình,Thành phố Tân Uyên,Phường Tân Hiệp,0.9893
+Phường Thạnh Phước,Thành phố Tân Uyên,Phường Tân Khánh,0.9991
+Phường Thái Hòa,Thành phố Tân Uyên,Phường Tân Khánh,0.5948
+Phường Thái Hòa,Thành phố Tân Uyên,Phường Tân Đông Hiệp,0.405
+Phường Tân Phước Khánh,Thành phố Tân Uyên,Phường Tân Khánh,0.998
+Phường Tân Vĩnh Hiệp,Thành phố Tân Uyên,Phường Tân Khánh,1.0
+Phường Phú Chánh,Thành phố Tân Uyên,Phường Bình Dương,1.0
+Phường Vĩnh Tân,Thành phố Tân Uyên,Phường Vĩnh Tân,1.0
+Phường Hội Nghĩa,Thành phố Tân Uyên,Phường Bình Cơ,0.9953
+Phường Tân Hiệp,Thành phố Tân Uyên,Phường Tân Hiệp,0.9998
+Xã Phú An,Thành phố Bến Cát,Phường Phú An,1.0
+Phường An Tây,Thành phố Bến Cát,Phường Tây Nam,0.9997
+Phường An Điền,Thành phố Bến Cát,Phường Long Nguyên,1.0
+Phường Hòa Lợi,Thành phố Bến Cát,Phường Hòa Lợi,0.9999
+Phường Tân Định,Thành phố Bến Cát,Phường Hòa Lợi,1.0
+Phường Chánh Phú Hòa,Thành phố Bến Cát,Phường Chánh Phú Hòa,1.0
+Phường Mỹ Phước,Thành phố Bến Cát,Phường Bến Cát,0.9479
+Phường Mỹ Phước,Thành phố Bến Cát,Phường Long Nguyên,0.0521
+Phường Thới Hòa,Thành phố Bến Cát,Phường Thới Hòa,1.0
+Thị trấn Phước Vĩnh,Huyện Phú Giáo,Xã Phú Giáo,0.9999
+Xã Cây Trường II,Huyện Bàu Bàng,Xã Trừ Văn Thố,0.9988
+Xã Trừ Văn Thố,Huyện Bàu Bàng,Xã Trừ Văn Thố,0.9999
+Thị trấn Lai Uyên,Huyện Bàu Bàng,Xã Bàu Bàng,0.9487
+Thị trấn Lai Uyên,Huyện Bàu Bàng,Xã Trừ Văn Thố,0.0478
+Xã Tân Hưng,Huyện Bàu Bàng,Phường Bến Cát,1.0
+Xã Hưng Hòa,Huyện Bàu Bàng,Phường Chánh Phú Hòa,1.0
+Xã Lai Hưng,Huyện Bàu Bàng,Phường Bến Cát,1.0
+Xã Long Nguyên,Huyện Bàu Bàng,Phường Long Nguyên,1.0
+Xã Tân Lập,Huyện Bắc Tân Uyên,Phường Tân Uyên,1.0
+Xã Bình Mỹ,Huyện Bắc Tân Uyên,Phường Bình Cơ,1.0
+Xã Tân Định,Huyện Bắc Tân Uyên,Xã Bắc Tân Uyên,1.0
+Thị trấn Tân Thành,Huyện Bắc Tân Uyên,Xã Bắc Tân Uyên,1.0
+Xã Đất Cuốc,Huyện Bắc Tân Uyên,Xã Bắc Tân Uyên,1.0
+Xã Hiếu Liêm,Huyện Bắc Tân Uyên,Xã Thường Tân,1.0
+Xã Lạc An,Huyện Bắc Tân Uyên,Xã Thường Tân,1.0
+Xã Tân Mỹ,Huyện Bắc Tân Uyên,Phường Tân Uyên,0.5175
+Xã Tân Mỹ,Huyện Bắc Tân Uyên,Xã Thường Tân,0.4825
+Thị trấn Tân Bình,Huyện Bắc Tân Uyên,Phường Vĩnh Tân,1.0
+Xã Thường Tân,Huyện Bắc Tân Uyên,Xã Thường Tân,0.999
+Xã Long Tân,Huyện Dầu Tiếng,Xã Long Hòa,1.0
+Xã Phước Hòa,Huyện Phú Giáo,Xã Phước Hòa,1.0
+Xã Tân Long,Huyện Phú Giáo,Xã An Long,0.997
+Xã An Long,Huyện Phú Giáo,Xã An Long,1.0
+Xã An Linh,Huyện Phú Giáo,Xã An Long,1.0
+Xã Tân Hiệp,Huyện Phú Giáo,Xã Phước Thành,0.9997
+Xã Phước Sang,Huyện Phú Giáo,Xã Phước Thành,1.0
+Xã An Bình,Huyện Phú Giáo,Xã Phú Giáo,1.0
+Xã Tam Lập,Huyện Phú Giáo,Xã Phú Giáo,0.8489
+Xã Tam Lập,Huyện Phú Giáo,Xã Phước Hòa,0.1511
+Xã Vĩnh Hòa,Huyện Phú Giáo,Xã Phước Hòa,1.0
