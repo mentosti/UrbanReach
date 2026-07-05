@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from utils.data_loader import load_pois, is_app_data_ready
+from utils.data_loader import load_pois, is_app_data_ready, region_selector, REGION_CENTER
 from utils.map_builder import build_base_map
 from utils.constants_app import CAT_NAMES_EN, CATEGORY_ORDER
 from utils.recommend import (
@@ -19,16 +19,18 @@ from utils.recommend import (
 
 st.set_page_config(page_title="Recommendations — UrbanReach", layout="wide")
 st.title("POI Recommendations by Cluster")
+REGION = region_selector()
+_center, _zoom = REGION_CENTER.get(REGION, (None, None))
 st.caption(
     "Hexagons are grouped into larger **clusters** (H3 parent cells); within each cluster "
     "we surface the **highest-rated POI per category** from Google review ratings."
 )
 
-if not is_app_data_ready():
-    st.error("Run `bash run_gen.sh` first to generate app data.")
+if not is_app_data_ready(REGION):
+    st.error("No app data for this region yet — run `bash run_gen.sh` (TP.HCM) or `python generate_app_data.py --region BD` (Bình Dương).")
     st.stop()
 
-df_pois = load_pois()
+df_pois = load_pois(REGION)
 if df_pois is None:
     st.error("Could not load POI data.")
     st.stop()
@@ -74,11 +76,11 @@ with st.sidebar:
 # Compute (cached)
 # ---------------------------------------------------------------------------
 @st.cache_data(show_spinner="Building clusters…")
-def _best(resolution: int, min_reviews: int) -> pd.DataFrame:
-    return best_poi_per_category(load_pois(), resolution, min_reviews)
+def _best(REGION: str, resolution: int, min_reviews: int) -> pd.DataFrame:
+    return best_poi_per_category(load_pois(REGION), resolution, min_reviews)
 
 
-best_df = _best(resolution, min_reviews)
+best_df = _best(REGION, resolution, min_reviews)
 
 if len(best_df) == 0:
     st.warning("No POIs meet the current filter. Lower the **min. reviews** threshold.")
@@ -120,7 +122,7 @@ rating_scale = cm.LinearColormap(
 
 @st.fragment
 def _map_section(cat_best: pd.DataFrame, cat_label: str):
-    m = build_base_map()
+    m = build_base_map(center=_center, zoom=_zoom, online=bool(REGION))
 
     for _, r in cat_best.iterrows():
         rating = float(r['rating'])

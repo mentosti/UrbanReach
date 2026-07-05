@@ -26,7 +26,9 @@ def _offline_tiles_available() -> bool:
     return _os.path.isdir(_TILES_DIR) and any(_os.scandir(_TILES_DIR))
 
 
-def build_base_map(center=None, zoom=None) -> Map:
+def build_base_map(center=None, zoom=None, online=False) -> Map:
+    """`online=True` skips the offline tile layer (the downloaded tiles only
+    cover HCMC; other regions would render blank offline)."""
     lat_lon = center or MAP_CENTER_HCMC
     z = zoom or MAP_ZOOM_DEFAULT
     m = Map(
@@ -37,7 +39,7 @@ def build_base_map(center=None, zoom=None) -> Map:
         control_scale=True,
         zoom_control=True,
     )
-    if _offline_tiles_available():
+    if not online and _offline_tiles_available():
         TileLayer(
             tiles=_OFFLINE_TILE_URL,
             attr=_OFFLINE_TILE_ATTR,

@@ -5,7 +5,8 @@ import streamlit as st
 from streamlit_folium import st_folium
 from folium import LayerControl
 
-from utils.data_loader import load_hex_metrics, load_pois, load_ward_metrics, is_app_data_ready
+from utils.data_loader import (load_hex_metrics, load_pois, load_ward_metrics,
+                               is_app_data_ready, region_selector, REGION_CENTER)
 from utils.map_builder import (
     _minmax_scale,
     build_base_map, build_hex_choropleth, build_poi_layer, add_colorbar,
@@ -18,17 +19,19 @@ from utils.constants_app import (
 
 st.set_page_config(page_title="Map Explorer — UrbanReach", layout="wide")
 st.title("Map Explorer")
+REGION = region_selector()
+_center, _zoom = REGION_CENTER.get(REGION, (None, None))
 
 # ---------------------------------------------------------------------------
 # Cached helpers — expensive work lives here, not in the render path
 # ---------------------------------------------------------------------------
 
 @st.cache_data(show_spinner=False)
-def _hex_geojson_cached(col: str, show_desert: bool) -> str:
+def _hex_geojson_cached(REGION: str, col: str, show_desert: bool) -> str:
     """Cache GDF→GeoJSON serialization (16k hexagon polygons).
     Keyed by (col, show_desert): only a metric/filter change is a cache miss.
     """
-    gdf = load_hex_metrics()
+    gdf = load_hex_metrics(REGION)
     work = gdf[gdf['geometry'].notna()].copy()
     if show_desert and col in work.columns:
         thr = float(work[col].quantile(0.2))
@@ -41,9 +44,9 @@ def _hex_geojson_cached(col: str, show_desert: bool) -> str:
 
 
 @st.cache_data(show_spinner=False)
-def _bivariate_geojson_cached(access_col: str, demo_col: str) -> str:
+def _bivariate_geojson_cached(REGION: str, access_col: str, demo_col: str) -> str:
     """Cache bivariate GeoJSON per (access_col, demo_col) pair."""
-    gdf = load_hex_metrics()
+    gdf = load_hex_metrics(REGION)
     work = gdf[gdf['geometry'].notna()].copy()
     if access_col not in work.columns or demo_col not in work.columns:
         return '{"type":"FeatureCollection","features":[]}'
@@ -63,26 +66,26 @@ def _bivariate_geojson_cached(access_col: str, demo_col: str) -> str:
 
 
 @st.cache_data(show_spinner=False)
-def _poi_layer_cached(cat_key: str, cat_label: str):
+def _poi_layer_cached(REGION: str, cat_key: str, cat_label: str):
     """Cache the POI MarkerCluster per category — rebuilds only on category change."""
-    return build_poi_layer(load_pois(), cat_key, cat_label)
+    return build_poi_layer(load_pois(REGION), cat_key, cat_label)
 
 
 @st.cache_data(show_spinner=False)
-def _hex_coords() -> pd.DataFrame:
+def _hex_coords(REGION: str) -> pd.DataFrame:
     """Lightweight coords table for click-to-hex lookup (no geometry column)."""
-    gdf = load_hex_metrics()
+    gdf = load_hex_metrics(REGION)
     return gdf[['hexagon_id', 'latitude', 'longitude', 'wardDistHex']].copy()
 
 
 # ---------------------------------------------------------------------------
 # Data check
 # ---------------------------------------------------------------------------
-if not is_app_data_ready():
-    st.error("Run `bash run_gen.sh` first to generate app data.")
+if not is_app_data_ready(REGION):
+    st.error("No app data for this region yet — run `bash run_gen.sh` (TP.HCM) or `python generate_app_data.py --region BD` (Bình Dương).")
     st.stop()
 
-gdf_hex = load_hex_metrics()
+gdf_hex = load_hex_metrics(REGION)
 
 if gdf_hex is None:
     st.error("Could not load app data. Run `bash run_gen.sh`.")
@@ -191,7 +194,7 @@ with st.sidebar:
 
     show_pois = st.checkbox("Show POI locations", value=False)
     if show_pois:
-        df_pois_sidebar = load_pois()
+        df_pois_sidebar = load_pois(REGION)
         poi_count = (
             df_pois_sidebar[df_pois_sidebar['poiType'].isin(CAT_TO_TYPES[cat_key])].shape[0]
             if cat_key in CAT_TO_TYPES
@@ -223,10 +226,10 @@ def _map_section(
     demo_biv_col,
     demo_biv_label_str: str,
 ):
-    map_obj = build_base_map()
+    map_obj = build_base_map(center=_center, zoom=_zoom, online=bool(REGION))
 
     if view_mode == "Accessibility":
-        cached_json = _hex_geojson_cached(column, show_desert)
+        cached_json = _hex_geojson_cached(REGION, column, show_desert)
         hex_layer, colormap = build_hex_choropleth(
             None, column, display_label, geojson_str=cached_json
         )
@@ -235,7 +238,7 @@ def _map_section(
             add_colorbar(map_obj, colormap, display_label)
     else:
         if demo_biv_col:
-            cached_json = _bivariate_geojson_cached(access_col, demo_biv_col)
+            cached_json = _bivariate_geojson_cached(REGION, access_col, demo_biv_col)
             biv_layer = build_bivariate_choropleth(
                 None, access_col, demo_biv_col, access_label_sel, demo_biv_label_str,
                 geojson_str=cached_json,
@@ -244,7 +247,7 @@ def _map_section(
             build_bivariate_legend(map_obj, access_label_sel, demo_biv_label_str)
 
     if show_pois:
-        poi_layer = _poi_layer_cached(cat_key, cat_label)
+        poi_layer = _poi_layer_cached(REGION, cat_key, cat_label)
         poi_layer.add_to(map_obj)
 
     LayerControl(collapsed=False).add_to(map_obj)
@@ -265,7 +268,7 @@ def _map_section(
     with stats_col:
         if view_mode == "Accessibility":
             st.subheader("Summary")
-            gdf_hex = load_hex_metrics()
+            gdf_hex = load_hex_metrics(REGION)
             if column in gdf_hex.columns:
                 vals = gdf_hex[column].dropna()
                 st.metric("Median (all hexagons)", f"{vals.median():.1f}")
@@ -276,7 +279,7 @@ def _map_section(
 
             if demo_col:
                 st.divider()
-                df_ward = load_ward_metrics()
+                df_ward = load_ward_metrics(REGION)
                 if df_ward is not None and demo_col in df_ward.columns:
                     dvals = df_ward[demo_col].dropna()
                     st.caption(f"**{demo_label_str}**")
@@ -300,7 +303,7 @@ def _map_section(
                 "**Green**: low access + high demographic → critical gap\n\n"
                 "**Light gray**: low access + low demographic"
             )
-            gdf_hex = load_hex_metrics()
+            gdf_hex = load_hex_metrics(REGION)
             if access_col in gdf_hex.columns:
                 vals = gdf_hex[access_col].dropna()
                 st.metric("Accessibility median", f"{vals.median():.2f}")
@@ -313,10 +316,10 @@ def _map_section(
         clicked = map_state["last_clicked"]
         lat, lng = clicked.get("lat"), clicked.get("lng")
         if lat and lng:
-            coords = _hex_coords()
+            coords = _hex_coords(REGION)
             dists = (coords["latitude"] - lat) ** 2 + (coords["longitude"] - lng) ** 2
             nearest_id = coords.loc[dists.idxmin(), "hexagon_id"]
-            gdf_hex = load_hex_metrics()
+            gdf_hex = load_hex_metrics(REGION)
             nearest = gdf_hex.loc[gdf_hex["hexagon_id"] == nearest_id].iloc[0]
 
             with st.expander(

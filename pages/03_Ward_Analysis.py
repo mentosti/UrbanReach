@@ -4,17 +4,18 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from utils.data_loader import load_ward_metrics, is_app_data_ready
+from utils.data_loader import load_ward_metrics, is_app_data_ready, region_selector
 from utils.constants_app import CAT_NAMES_EN, CATEGORY_ORDER, DEMO_OPTIONS, COMPOSITE_METRIC_NAMES
 
 st.set_page_config(page_title="Ward Analysis — UrbanReach", layout="wide")
 st.title("Ward Analysis")
+REGION = region_selector()
 
-if not is_app_data_ready():
-    st.error("Run `bash run_gen.sh` first.")
+if not is_app_data_ready(REGION):
+    st.error("No app data for this region yet — run `bash run_gen.sh` (TP.HCM) or `python generate_app_data.py --region BD` (Bình Dương).")
     st.stop()
 
-df = load_ward_metrics()
+df = load_ward_metrics(REGION)
 if df is None:
     st.error("Could not load ward metrics.")
     st.stop()

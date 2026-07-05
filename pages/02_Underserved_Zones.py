@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from utils.data_loader import load_hex_metrics, is_app_data_ready
+from utils.data_loader import load_hex_metrics, is_app_data_ready, region_selector, REGION_CENTER
 from utils.map_builder import build_base_map
 from utils.zones import (
     ZONE_PALETTE,
@@ -19,16 +19,18 @@ from utils.constants_app import CAT_NAMES_EN, COMPOSITE_METRIC_NAMES
 
 st.set_page_config(page_title="Underserved Zones — UrbanReach", layout="wide")
 st.title("Underserved Zone Analysis")
+REGION = region_selector()
+_center, _zoom = REGION_CENTER.get(REGION, (None, None))
 st.caption(
     "Identifies contiguous hexagonal clusters where access falls below a threshold. "
     "Use this to prioritise investment areas and quantify service gaps by category."
 )
 
-if not is_app_data_ready():
-    st.error("Run `bash run_gen.sh` first to generate app data.")
+if not is_app_data_ready(REGION):
+    st.error("No app data for this region yet — run `bash run_gen.sh` (TP.HCM) or `python generate_app_data.py --region BD` (Bình Dương).")
     st.stop()
 
-gdf_hex = load_hex_metrics()
+gdf_hex = load_hex_metrics(REGION)
 if gdf_hex is None:
     st.error("Could not load app data.")
     st.stop()
@@ -95,12 +97,12 @@ def _fmt_metric(val, metric_col: str) -> str:
 # ---------------------------------------------------------------------------
 
 @st.cache_data(show_spinner="Detecting underserved zones…")
-def _zone_data(metric_col: str, threshold_pct: int, min_hex: int):
+def _zone_data(REGION: str, metric_col: str, threshold_pct: int, min_hex: int):
     """
     Returns (hex_geojson, boundary_geojson, summary_df, n_zones, n_flagged).
     Cached per (metric_col, threshold_pct, min_hex) combination.
     """
-    gdf = load_hex_metrics().copy()
+    gdf = load_hex_metrics(REGION).copy()
     gdf = gdf[gdf['geometry'].notna()].copy()
 
     gdf['is_underserved'] = classify_underserved(gdf, metric_col, threshold_pct)
@@ -195,6 +197,7 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 
 hex_json, boundary_json, summary_df, n_zones, n_flagged = _zone_data(
+    REGION,
     metric_col, threshold_pct, min_zone_size
 )
 metric_short = metric_label_sel.split(' — ')[-1]
@@ -228,7 +231,7 @@ map_col, table_col = st.columns([3, 2], gap="medium")
 
 @st.fragment
 def _map_section(hex_json: str, boundary_json: str, metric_short_label: str):
-    m = build_base_map()
+    m = build_base_map(center=_center, zoom=_zoom, online=bool(REGION))
 
     folium.GeoJson(
         hex_json,

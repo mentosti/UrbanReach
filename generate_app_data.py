@@ -2,14 +2,20 @@
 Data preprocessing script — run once before launching the Streamlit app.
 
 Usage (WSL/Linux):
-    bash run_gen.sh
+    bash run_gen.sh                     # HCMC (legacy layout: app_data/)
+    python generate_app_data.py --region BD    # Bình Dương -> app_data/BD/
 
-Outputs:
-    app_data/hex_metrics.pkl    — GeoDataFrame: hexagon polygons + POI counts + composite metrics
-    app_data/pois.pkl           — DataFrame: all POI locations + category/type
-    app_data/ward_metrics.csv   — DataFrame: ward-level aggregations + census demographics + composite metrics
+Outputs (per region):
+    app_data[/BD]/hex_metrics.pkl    — GeoDataFrame: hexagon polygons + POI counts + composite metrics
+    app_data[/BD]/pois.pkl           — DataFrame: all POI locations + category/type
+    app_data[/BD]/ward_metrics.csv   — DataFrame: ward-level aggregations (+ census where available)
+
+Region differences: BD has no census join yet (old-ward census needs an old->new
+ward mapping post-merger) and no Google ratings run yet — those columns exist
+but are NaN, and the app degrades gracefully.
 """
 
+import argparse
 import sys
 import os
 import ast
@@ -18,10 +24,23 @@ import pickle
 import pandas as pd
 import geopandas as gpd
 
+_ap = argparse.ArgumentParser()
+_ap.add_argument('--region', choices=['HCMC', 'BD'], default='HCMC')
+REGION = _ap.parse_args().region
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(SCRIPT_DIR, 'data')
-APP_DATA_DIR = os.path.join(SCRIPT_DIR, 'app_data')
+APP_DATA_DIR = os.path.join(SCRIPT_DIR, 'app_data') if REGION == 'HCMC' \
+    else os.path.join(SCRIPT_DIR, 'app_data', 'BD')
 MYPY_DIR = os.path.join(SCRIPT_DIR, 'myPy')
+
+# per-region input files (schemas are identical by construction)
+_SUF = '' if REGION == 'HCMC' else '_BD'
+POIS_PKL = 'dfAllPOIs_1.pkl' if REGION == 'HCMC' else 'dfAllPOIs_BD.pkl'
+HEX2KM_PKL = f'hexagonPOIs2km{_SUF}.pkl'
+HEXPOLY_PKL = f'dfHexWithPolygon{_SUF}.pkl'
+POST_SUBDIR = 'hexagons' if REGION == 'HCMC' else 'hexagons_BD'
+HAS_CENSUS = REGION == 'HCMC'
 
 sys.path.insert(0, SCRIPT_DIR)   # enables: from utils.metrics import ...
 sys.path.insert(0, MYPY_DIR)     # enables: import constants as const
@@ -29,12 +48,13 @@ import constants as const
 from utils.metrics import add_all_composite_metrics
 
 os.makedirs(APP_DATA_DIR, exist_ok=True)
+print(f"=== Region: {REGION} -> {APP_DATA_DIR} ===")
 
 # ---------------------------------------------------------------------------
 # 1. Load raw data
 # ---------------------------------------------------------------------------
 print("Loading POI data...")
-with open(os.path.join(DATA_DIR, 'dfAllPOIs_1.pkl'), 'rb') as f:
+with open(os.path.join(DATA_DIR, POIS_PKL), 'rb') as f:
     dfAllPOIs = pickle.load(f)
 poi_cols = [c for c in ['id2', 'poiCat', 'poiType', 'lat', 'long', 'Title', 'phuongxa', 'thanhphoquanhuyen']
             if c in dfAllPOIs.columns]
@@ -42,12 +62,12 @@ dfAllPOIs = dfAllPOIs[poi_cols].copy()
 print(f"  {len(dfAllPOIs)} POIs")
 
 print("Loading hexagon data...")
-with open(os.path.join(DATA_DIR, 'hexagonPOIs2km.pkl'), 'rb') as f:
+with open(os.path.join(DATA_DIR, HEX2KM_PKL), 'rb') as f:
     dfHex = pickle.load(f)
 print(f"  {len(dfHex)} hexagons")
 
 print("Loading hexagon geometries...")
-with open(os.path.join(DATA_DIR, 'dfHexWithPolygon.pkl'), 'rb') as f:
+with open(os.path.join(DATA_DIR, HEXPOLY_PKL), 'rb') as f:
     dfHexWithPolygon = pickle.load(f)
 print(f"  {len(dfHexWithPolygon)} hexagons with polygons")
 
@@ -124,48 +144,55 @@ dfHexMetrics['wardDistHex'] = dfHexMetrics['ward'] + ' - ' + dfHexMetrics['distr
 print(f"  Done: {len(dfHexMetrics)} hexagons")
 
 # ---------------------------------------------------------------------------
-# 4. Process census demographics
+# 4. Process census demographics (regions with census data only)
 # ---------------------------------------------------------------------------
-print("Processing census data...")
-dfCensus = pd.read_csv(os.path.join(DATA_DIR, 'populationAge_v1.csv'))
-dfCensus['wardDistCensus'] = dfCensus['ward'] + ' - ' + dfCensus['district']
+if not HAS_CENSUS:
+    print("Census: none for this region yet (old-ward census needs an old->new "
+          "ward mapping post-merger) — demographic columns set to NaN.")
+    for c in ('pct_elderly', 'pct_children', 'pct_working'):
+        dfHexMetrics[c] = pd.NA
+    dfWardCensus = None
+else:
+    print("Processing census data...")
+    dfCensus = pd.read_csv(os.path.join(DATA_DIR, 'populationAge_v1.csv'))
+    dfCensus['wardDistCensus'] = dfCensus['ward'] + ' - ' + dfCensus['district']
 
-grp = dfCensus.groupby('wardDistCensus')
-dfTotal = grp['total'].sum().rename('pop_total').reset_index()
-dfU10 = (dfCensus[dfCensus['ageLow'] < 10]
-         .groupby('wardDistCensus')['total'].sum()
-         .rename('pop_u10').reset_index())
-dfWork = (dfCensus[(dfCensus['ageLow'] >= 20) & (dfCensus['ageHigh'] <= 59)]
-          .groupby('wardDistCensus')['total'].sum()
-          .rename('pop_working').reset_index())
-dfO65 = (dfCensus[dfCensus['ageLow'] >= 65]
-         .groupby('wardDistCensus')['total'].sum()
-         .rename('pop_o65').reset_index())
+    grp = dfCensus.groupby('wardDistCensus')
+    dfTotal = grp['total'].sum().rename('pop_total').reset_index()
+    dfU10 = (dfCensus[dfCensus['ageLow'] < 10]
+             .groupby('wardDistCensus')['total'].sum()
+             .rename('pop_u10').reset_index())
+    dfWork = (dfCensus[(dfCensus['ageLow'] >= 20) & (dfCensus['ageHigh'] <= 59)]
+              .groupby('wardDistCensus')['total'].sum()
+              .rename('pop_working').reset_index())
+    dfO65 = (dfCensus[dfCensus['ageLow'] >= 65]
+             .groupby('wardDistCensus')['total'].sum()
+             .rename('pop_o65').reset_index())
 
-dfWardCensus = (dfTotal
-                .merge(dfU10, on='wardDistCensus', how='left')
-                .merge(dfWork, on='wardDistCensus', how='left')
-                .merge(dfO65, on='wardDistCensus', how='left'))
-dfWardCensus.fillna(0, inplace=True)
-safe_total = dfWardCensus['pop_total'].clip(lower=1)
-dfWardCensus['pct_elderly'] = (dfWardCensus['pop_o65'] / safe_total * 100).round(1)
-dfWardCensus['pct_children'] = (dfWardCensus['pop_u10'] / safe_total * 100).round(1)
-dfWardCensus['pct_working'] = (dfWardCensus['pop_working'] / safe_total * 100).round(1)
-print(f"  Census processed for {len(dfWardCensus)} wards")
+    dfWardCensus = (dfTotal
+                    .merge(dfU10, on='wardDistCensus', how='left')
+                    .merge(dfWork, on='wardDistCensus', how='left')
+                    .merge(dfO65, on='wardDistCensus', how='left'))
+    dfWardCensus.fillna(0, inplace=True)
+    safe_total = dfWardCensus['pop_total'].clip(lower=1)
+    dfWardCensus['pct_elderly'] = (dfWardCensus['pop_o65'] / safe_total * 100).round(1)
+    dfWardCensus['pct_children'] = (dfWardCensus['pop_u10'] / safe_total * 100).round(1)
+    dfWardCensus['pct_working'] = (dfWardCensus['pop_working'] / safe_total * 100).round(1)
+    print(f"  Census processed for {len(dfWardCensus)} wards")
 
-# ---------------------------------------------------------------------------
-# 5. Join ward demographics to hexagon metrics
-# ---------------------------------------------------------------------------
-print("Joining ward demographics to hexagons...")
-dfHexMetrics['_wardDistCensus'] = dfHexMetrics['wardDistHex'].map(const.wardMappingHex2Census)
-ward_demo = dfWardCensus[['wardDistCensus', 'pct_elderly', 'pct_children', 'pct_working']]
-dfHexMetrics = dfHexMetrics.merge(
-    ward_demo,
-    left_on='_wardDistCensus', right_on='wardDistCensus',
-    how='left',
-).drop(columns=['_wardDistCensus', 'wardDistCensus'], errors='ignore')
-matched = dfHexMetrics['pct_elderly'].notna().sum()
-print(f"  {matched}/{len(dfHexMetrics)} hexagons matched to census demographics")
+    # ---------------------------------------------------------------------------
+    # 5. Join ward demographics to hexagon metrics
+    # ---------------------------------------------------------------------------
+    print("Joining ward demographics to hexagons...")
+    dfHexMetrics['_wardDistCensus'] = dfHexMetrics['wardDistHex'].map(const.wardMappingHex2Census)
+    ward_demo = dfWardCensus[['wardDistCensus', 'pct_elderly', 'pct_children', 'pct_working']]
+    dfHexMetrics = dfHexMetrics.merge(
+        ward_demo,
+        left_on='_wardDistCensus', right_on='wardDistCensus',
+        how='left',
+    ).drop(columns=['_wardDistCensus', 'wardDistCensus'], errors='ignore')
+    matched = dfHexMetrics['pct_elderly'].notna().sum()
+    print(f"  {matched}/{len(dfHexMetrics)} hexagons matched to census demographics")
 
 # ---------------------------------------------------------------------------
 # 6. Compute composite metrics at hexagon level
@@ -177,7 +204,7 @@ print("  Added: score_15min_city, score_poi_diversity, ratio_healthcare_elderly,
 # ---------------------------------------------------------------------------
 # 6b. Join travel-time metrics if postprocessing has been run
 # ---------------------------------------------------------------------------
-POST_DIR = os.path.join(SCRIPT_DIR, 'outputs', 'postprocessing', 'hexagons')
+POST_DIR = os.path.join(SCRIPT_DIR, 'outputs', 'postprocessing', POST_SUBDIR)
 TRAVEL_FILES = {
     'avgTimeTo2kmPOIs':   'dfAvgTimeHex2PoiCatInCols.csv',
     'minTimeTo2kmPOIs':   'dfMinTimeHex2PoiCatInCols.csv',
@@ -276,8 +303,13 @@ dfWardMetrics = (dfHexMetrics
                  .round(2)
                  .reset_index())
 
-dfWardMetrics['wardDistCensus'] = dfWardMetrics['wardDistHex'].map(const.wardMappingHex2Census)
-dfWardFull = dfWardMetrics.merge(dfWardCensus, on='wardDistCensus', how='left')
+if dfWardCensus is not None:
+    dfWardMetrics['wardDistCensus'] = dfWardMetrics['wardDistHex'].map(const.wardMappingHex2Census)
+    dfWardFull = dfWardMetrics.merge(dfWardCensus, on='wardDistCensus', how='left')
+else:
+    dfWardFull = dfWardMetrics.copy()
+    for c in ('pop_total', 'pct_elderly', 'pct_children', 'pct_working'):
+        dfWardFull[c] = pd.NA
 
 # ---------------------------------------------------------------------------
 # 11. Compute composite metrics at ward level
