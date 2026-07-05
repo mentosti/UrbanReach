@@ -181,6 +181,19 @@ else:
     dfWardCensus['pct_working'] = (dfWardCensus['pop_working'] / safe_total * 100).round(1)
     print(f"  Census processed for {len(dfWardCensus)} wards")
 
+    # 2025 population totals — official merger-resolution figures disaggregated
+    # onto the old wards by 2019 weights (update_hcmc_census_2025.py). Aligns the
+    # HCMC vintage with BD. Age percentages remain 2019 structure.
+    p25_path = os.path.join(DATA_DIR, 'HCMC_ward_population_2025.csv')
+    if os.path.exists(p25_path):
+        p25 = pd.read_csv(p25_path)[['wardDistCensus', 'pop_2025_est']]
+        dfWardCensus = dfWardCensus.merge(p25, on='wardDistCensus', how='left')
+        dfWardCensus['pop_total_2019'] = dfWardCensus['pop_total']
+        dfWardCensus['pop_total'] = dfWardCensus['pop_2025_est'].fillna(dfWardCensus['pop_total'])
+        n = int(dfWardCensus['pop_2025_est'].notna().sum())
+        print(f"  pop_total -> 2025 estimates for {n}/{len(dfWardCensus)} wards "
+              f"(2019 kept as pop_total_2019)")
+
     # ---------------------------------------------------------------------------
     # 5. Join ward demographics to hexagon metrics
     # ---------------------------------------------------------------------------
