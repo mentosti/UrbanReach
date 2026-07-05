@@ -40,6 +40,7 @@ POIS_PKL = 'dfAllPOIs_1.pkl' if REGION == 'HCMC' else 'dfAllPOIs_BD.pkl'
 HEX2KM_PKL = f'hexagonPOIs2km{_SUF}.pkl'
 HEXPOLY_PKL = f'dfHexWithPolygon{_SUF}.pkl'
 POST_SUBDIR = 'hexagons' if REGION == 'HCMC' else 'hexagons_BD'
+RATINGS_CSV = 'poi_ratings.csv' if REGION == 'HCMC' else 'poi_ratings_BD.csv'
 HAS_CENSUS = REGION == 'HCMC'
 
 sys.path.insert(0, SCRIPT_DIR)   # enables: from utils.metrics import ...
@@ -266,7 +267,7 @@ print(f"Saved: app_data/hex_metrics.pkl ({len(gdfHex)} hexagons, "
 #     data/poi_ratings.csv comes from data_acquisition/scrape_ratings/.
 #     Missing/un-scraped POIs keep NaN ratings — that is expected.
 # ---------------------------------------------------------------------------
-ratings_path = os.path.join(DATA_DIR, 'poi_ratings.csv')
+ratings_path = os.path.join(DATA_DIR, RATINGS_CSV)
 if os.path.exists(ratings_path):
     dfRatings = pd.read_csv(ratings_path)
     dfRatings = dfRatings[['id2', 'rating', 'n_reviews']].copy()

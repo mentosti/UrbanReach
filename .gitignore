@@ -37,3 +37,4 @@ data/ratings/*
 !data/BD_wards_summary.csv
 !data/wardGeoJson_BD/
 !data/BinhDuong_Hexagon_Centroids.csv
+!data/poi_ratings_BD*.csv
