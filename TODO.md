@@ -53,15 +53,13 @@
   v4, `poi_ratings_sample42_qa.csv`): 29/30 ground truth OK (1 = correct NaN on a
   wrong-province panel), all prior WRONG cases still NaN, chains = 5 pinned accepts +
   7 honest NaN, zero wrong branches / shared listings.
-- [ ] **YOU: run the full scrape locally** (Windows PowerShell, not WSL — needs a logged-in Chrome)
-  - `python data_acquisition/export_pois_for_rating.py` (already regenerated → 9,954 POIs, all HCMC, transit excluded)
-  - `cd data_acquisition/scrape_ratings && npm install` (already installed)
-  - `node fetch_evidence.js --login` (sign into Google once — saved to `./.gmaps-profile`)
-  - `node fetch_evidence.js --test`, then `node fetch_evidence.js --limit 200` (trial chunk)
-  - `node fetch_evidence.js` (all; resumable; ~15–20 h — run in evening chunks; create a
-    `STOP` file to exit cleanly), `node fetch_evidence.js --retry` for timeouts/empties
-  - `node match_ratings.js` (offline, instant) → check `data/ratings/match_report.txt`
-  - `bash run_gen.sh` to merge → Recommendations page lights up
+- [x] **Full scrape DONE (2026-07-04/05, ~24 h unattended)**: evidence for all **9,954**
+  POIs (99.1% ok, zero blocks; 87 stubborn timeouts + 2 not-found left retryable via
+  `node fetch_evidence.js --retry`). Matcher v5: **4,916 rated (49.4%)**, 89.8%
+  A-confidence, median match distance 26 m; dedupe resolved 1,049 shared-listing
+  collisions. Merged into app (`4,916/15,381` POIs) — **Recommendations page is live**.
+  Low rated-% types are honest NaN (primary schools 18%, police 31% — rarely reviewed);
+  future refresh: re-run Stage 1 only for NaN/stale ids, re-match offline.
 
 ## 🟡 Medium priority — explicitly requested, smaller effort
 
