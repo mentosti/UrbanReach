@@ -27,3 +27,6 @@ data/*
 
 # Local-only config
 .claude/settings.local.json
+!data/ratings/
+data/ratings/*
+!data/ratings/match_report.txt

@@ -1,0 +1,39 @@
+match_ratings — matcher v5 — 2026-07-05T11:10:58.349Z
+POIs with evidence : 9954 / 9954 input
+rated              : 4916 (49.4%)
+NaN                : 5038
+fetch status       : {"ok":9865,"timeout":87,"no_candidates":2}
+accepted_by        : {"type+addr+near":1721,"type":256,"type+near":2035,"addr":148,"type+addr":346,"near":229,"addr+near":163,"name":18}
+confidence         : {"A":4413,"B":503}
+dedupe reassignments: 551
+listings claimed by >1 POI (pre-dedupe): 1049
+  0x31752b007c842571:0x20cdfbb05be60803  claimed by 2: 1,165
+  0x317529afb70ea3f5:0x329a9ad901f9af0e  claimed by 2: 6,30
+  0x31752eed91826477:0xcdf85c0ebacdf5a0  claimed by 2: 7,161
+  0x31752ef0cb04963b:0x24ca74f87ee03ef4  claimed by 2: 10,65
+  0x3174d92f083ba1a5:0xf3fd5d9ebb1be94f  claimed by 2: 13,310
+  0x317525d3b520fa7f:0xe06cdbf31caae3ca  claimed by 2: 14,303
+  0x317527e267553a5f:0x8b4fe12b73e6ad3a  claimed by 3: 15,33,208
+  0x31752f00268ba1db:0xbc4df780d7f9338d  claimed by 4: 18,58,62,120
+  0x31752fa44ba96f5d:0x63368ece8dcf9d55  claimed by 4: 19,37,53,119
+  0x31752e8ab9bb054d:0x36072ab090100a11  claimed by 2: 25,128
+  0x3175334ae1c60e03:0x1da18fcf1836932f  claimed by 3: 35,233,312
+  0x3174d5ee108c313f:0xc3b6cf268cd581a7  claimed by 4: 42,244,291,334
+  0x31752f8952c80439:0x2045678b107836a1  claimed by 2: 43,256
+  0x31752109458bbe95:0xfcb5a421ea1bd0c4  claimed by 3: 45,253,314
+  0x317529007f426c8b:0x35b9b4141744f4c9  claimed by 5: 49,101,158,170,193
+  0x317528d3e97cbce5:0x191894c693c67e1b  claimed by 2: 61,195
+  0x3174d7d51c20af09:0x4ce7ebefb849400a  claimed by 3: 73,290,293
+  0x31752ee369a96581:0x82274f168c32855b  claimed by 3: 81,110,181
+  0x3175273593419de9:0x4cddf8974b8d2b8c  claimed by 2: 82,261
+  0x3174d500294ab22d:0x50f62d44b874d20e  claimed by 3: 84,108,280
+  0x31752ff144920045:0xc4f6e7668b8135a0  claimed by 2: 89,273
+  0x31752f3f3129e64d:0x8d6b2d79522c7f30  claimed by 9: 90,93,96,164,186,229,243,247,317
+  0x317528cd33a114bf:0x8fab22fc954be1f1  claimed by 2: 92,133
+  0x317529abdd2be475:0xd41df103409a9f7e  claimed by 2: 95,234
+  0x3175299e98fa7bd7:0xb4a42204706ade8f  claimed by 2: 98,117
+  0x31752ee1e4b09b8d:0x7451145cf549056a  claimed by 2: 105,153
+  0x31752e79b4a91757:0x4ea7bd035a89eadb  claimed by 2: 106,209
+  0x3174d58f3d99ccbd:0x5e12439e238387fe  claimed by 3: 109,215,242
+  0x317529003ad717f7:0x13437b9ff4a1169c  claimed by 5: 115,146,513,523,1458
+  0x317527ac46b3875f:0x67e4f8c61a01a04b  claimed by 3: 116,152,220
