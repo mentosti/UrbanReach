@@ -63,10 +63,9 @@ st.subheader(f"{y_axis_display} vs. {x_axis_label}")
 
 extra_cols = [c for c in ['pop_total', 'pct_elderly', 'pct_children', 'pct_working', 'pop_thousands']
               if c in df.columns]
-plot_df = df[list({y_col, x_col if x_col else '_'} | {'wardDistHex'} | set(extra_cols)) -
-             {'_'}].dropna(subset=[y_col]) if x_col else df[['wardDistHex', y_col] + extra_cols].dropna(subset=[y_col])
 
-# Rebuild cleanly to avoid set-ordering surprises
+# Build the plotting frame from an explicit, de-duplicated column list
+# (avoids set-ordering surprises and keeps wardDistHex + demographics alongside y).
 plot_cols = ['wardDistHex', y_col] + [c for c in extra_cols if c != y_col]
 if x_col and x_col not in plot_cols:
     plot_cols.append(x_col)
@@ -139,7 +138,6 @@ else:
 # Top / Bottom ward rankings
 # ---------------------------------------------------------------------------
 col_left, col_right = st.columns(2)
-rank_cols = ['wardDistHex', y_col] + ([' pop_total'] if 'pop_total' in df.columns else [])
 rank_cols = ['wardDistHex', y_col] + (['pop_total'] if 'pop_total' in df.columns else [])
 rename_map = {y_col: y_axis_label_short, 'wardDistHex': 'Ward', 'pop_total': 'Population'}
 
