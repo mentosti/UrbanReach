@@ -66,8 +66,12 @@ cd data_acquisition/scrape_ratings; node scrape_ratings.js --login   # once
 - **Ratings are correct-or-NaN**: never emit a wrong rating; leave blank when unsure.
   Matching rules live in `data_acquisition/scrape_ratings/extract_core.js` and were
   validated live on `data/poi_ratings_sample30.csv` (ground truth — don't overwrite).
-- **h3 v4 API** (`latlng_to_cell`, `cell_to_boundary`); resolutions 7/6/5 =
-  neighbourhood/district/city-zone clusters in `utils/recommend.py`.
+- **h3 v4 API** (`latlng_to_cell`, `cell_to_boundary`). The analysis grid is
+  **H3 resolution 9** (≈0.12 km²/cell, ~374 m centre spacing — verified from the data;
+  older docs/code wrongly said res 8 = 0.737 km²). Use `HEX_AREA_KM2` (constants_app)
+  for hex→area, not a literal. Recommendation clusters use coarser parents (res 7/6/5 =
+  neighbourhood/district/city-zone) in `utils/recommend.py`. Basemap tiles in
+  `static/tiles/` are a *separate* thing: web-mercator zoom z8–z15.
 - Use `drop_duplicates`, **not** `groupby().first()` (mixes columns across rows).
 - CSVs consumed by pandas on Windows are written `utf-8-sig`.
 - Travel times are currently **estimation** (straight-line ×1.35 @ 5 km/h), not

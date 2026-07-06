@@ -61,15 +61,18 @@ def classify_underserved(
 def cluster_underserved(
     gdf: pd.DataFrame,
     flag_col: str = 'is_underserved',
-    eps_m: float = 900.0,
+    eps_m: float = 450.0,
     min_hex: int = 2,
 ) -> pd.Series:
     """
     DBSCAN spatial clustering of flagged hexagons using haversine distance.
 
     eps_m:   max centre-to-centre distance to be treated as adjacent.
-             H3 resolution-8 adjacent hex centres are ~800 m apart; 900 m gives
-             a small buffer for projection variance.
+             The grid is H3 resolution 9 — adjacent hex centres are ~374 m apart
+             (measured), so 450 m links touching hexes with a projection-variance
+             buffer while staying below the ~748 m two-cell gap. (Was 900 m, a
+             leftover from the mistaken res-8 assumption where centres are ~800 m;
+             on this grid the practical difference is tiny — ~1 zone.)
     min_hex: clusters smaller than this are discarded (zone_id stays 0).
 
     Returns an int Series: 0 = not in any zone, 1..N = zone IDs.

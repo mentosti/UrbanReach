@@ -40,11 +40,14 @@ def build_base_map(center=None, zoom=None, online=False) -> Map:
         zoom_control=True,
     )
     if not online and _offline_tiles_available():
+        # Only zoom levels 8–15 are cached in static/tiles/; cap max_zoom so the
+        # basemap never requests a missing (404 → blank) tile past z15.
         TileLayer(
             tiles=_OFFLINE_TILE_URL,
             attr=_OFFLINE_TILE_ATTR,
             name='Map (offline)',
-            max_zoom=19,
+            max_zoom=15,
+            max_native_zoom=15,
         ).add_to(m)
     else:
         TileLayer(tiles='cartodbpositron', name='Map').add_to(m)

@@ -52,7 +52,7 @@ def _analyse(region: str) -> dict:
 
     # Underserved zones on the accessibility score (lower = worse)
     gdf['is_underserved'] = classify_underserved(gdf, ACCESS_COL, DESERT_PCT)
-    gdf['zone_id'] = cluster_underserved(gdf, 'is_underserved', eps_m=900, min_hex=2)
+    gdf['zone_id'] = cluster_underserved(gdf, 'is_underserved', min_hex=2)
     zones = summarize_zones(gdf, ACCESS_COL)
 
     # City-wide category scarcity: share of hexagons with ZERO of a category in 2 km

@@ -59,7 +59,7 @@ straight-line estimation** (×1.35 urban detour factor at 5 km/h), saved to
 `outputs/postprocessing/hexagons/` and baked into `app_data/hex_metrics.pkl`.
 
 ### Phase A — HCMC pipeline (proving-ground) — ✅ largely complete
-- ✅ POI + hexagon data loaded; H3 res-8 grid (16,858 hexes) verified.
+- ✅ POI + hexagon data loaded; H3 **res-9** grid (16,858 hexes, ≈0.12 km²/cell) verified.
 - ✅ 2 km radius POI counts (real).
 - ✅ Travel-time + 15-min-walk metrics (estimation).
 - ⚠️ **Open: API-routed verification sample (C4).** Run VietMap on a representative
@@ -74,7 +74,7 @@ straight-line estimation** (×1.35 urban detour factor at 5 km/h), saved to
    `shapely`/`geopandas`; `overpy`/`osmnx` are **not** installed — see `fetch_water.py` for the
    working Overpass-via-requests pattern, including 6×6 tiling + mirror fallback to avoid 504s.)*
 2. `data_acquisition/osm_boundary_fetcher.py` — admin_level=8 ward boundaries → `data/wardGeoJson/`.
-3. Generate Bình Dương H3 res-8 grid → `data/BinhDuong_Hexagon_Centroids.csv`.
+3. Generate Bình Dương H3 res-9 grid → `data/BinhDuong_Hexagon_Centroids.csv`.
 4. Extend `constants.wardMappingHex2Census` / `…Hex2Geojson` for BD wards.
 5. Run pipeline: preprocessing → travel times (VietMap, estimation fallback for rural gaps) → postprocessing.
 6. **QA step (C2):** report % POIs with valid coords, category coverage, % hexes with metrics (C3).
