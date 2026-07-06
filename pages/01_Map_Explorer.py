@@ -15,6 +15,7 @@ from utils.map_builder import (
 from utils.constants_app import (
     CAT_NAMES_EN, CATEGORY_ORDER, METRIC_NAMES, FUTURE_METRICS,
     COMPOSITE_METRIC_NAMES, DEMO_OPTIONS, CAT_TO_TYPES,
+    REACH_METRIC_KEY, REACH_METRIC_LABEL, REACH_THRESHOLDS_MIN, REACH_DEFAULT_MIN,
 )
 
 st.set_page_config(page_title="Map Explorer — UrbanReach", layout="wide")
@@ -125,6 +126,8 @@ with st.sidebar:
 
     if view_mode == "Accessibility":
         all_metric_options = {'No. of POIs within 2 km': 'numPOIsIn2km'}
+        if any('_reach_' in col for col in gdf_hex.columns):
+            all_metric_options[REACH_METRIC_LABEL] = REACH_METRIC_KEY
         for key, label in FUTURE_METRICS.items():
             if any(key in col for col in gdf_hex.columns):
                 all_metric_options[label] = key
@@ -135,9 +138,31 @@ with st.sidebar:
         metric_label = st.selectbox("Metric", list(all_metric_options.keys()))
         metric_key = all_metric_options[metric_label]
 
+        # C7 time-range filter: only shown for the reachability metric
+        reach_minutes = REACH_DEFAULT_MIN
+        if metric_key == REACH_METRIC_KEY:
+            reach_minutes = st.select_slider(
+                "Reachable within (walk time)",
+                options=REACH_THRESHOLDS_MIN,
+                value=REACH_DEFAULT_MIN,
+                format_func=lambda m: f"{m} min",
+                help="Colours each hexagon by how many POIs of the selected "
+                     "category are within this walk time (×1.35 detour @ 5 km/h).",
+            )
+
         if metric_key == 'numPOIsIn2km':
             column = cat_key
             display_label = f"{cat_label} — No. of POIs within 2 km"
+        elif metric_key == REACH_METRIC_KEY:
+            column = f"{cat_key}_reach_{reach_minutes}min"
+            display_label = f"{cat_label} — POIs within {reach_minutes}-min walk"
+            if column not in gdf_hex.columns:
+                st.warning(
+                    f"Reachability not computed for **{cat_label}**. "
+                    "Showing POI count instead."
+                )
+                column = cat_key
+                display_label = f"{cat_label} — No. of POIs within 2 km"
         elif metric_key in COMPOSITE_METRIC_NAMES:
             column = metric_key
             display_label = metric_label

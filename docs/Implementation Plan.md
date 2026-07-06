@@ -33,7 +33,7 @@ Every measurable threshold from the proposal, with where it is met and current s
 | C4 | Metrics **spot-checked vs. actual travel patterns** | Content 1 / QA | ⚠️ At risk — current times are estimated, not API-routed |
 | C5 | Functional dashboard with **overlays + filters** | Content 2 | ✅ Done (Map Explorer + Report) |
 | C6 | Dashboard **response time < 2 s** for common interactions | Content 2 | ✅ Met (cached GeoJSON + offline tiles; see benchmark) |
-| C7 | Filter by **utility type, time range, region** | Content 2 | ⚠️ Type ✅, region ⚠️ (HCMC only), **time-range ❌** |
+| C7 | Filter by **utility type, time range, region** | Content 2 | ✅ Type ✅, region ✅ (HCMC + Bình Dương selector), time-range ✅ (5/10/15/30-min walk) |
 | C8 | Merged dataset linking access to **≥ 1 demographic** | Content 2 | ✅ Done (age-group %, bivariate map) |
 | C9 | **Visual identification of underserved population clusters** | Content 2/3 | ✅ Done (Underserved Zones page) |
 | C10 | **≥ 3 underserved zones** with supporting evidence | Content 3 | ✅ Done (zone detection + gap table + CSV) |
@@ -113,9 +113,10 @@ Implemented (and **superseding the original viewport-bounds idea, which caused r
 - Benchmarks in `benchmark_map.py`.
 
 ### Remaining for Content 2 — ⚠️
-- **C7 time-range filter:** add a travel-time threshold control to Map Explorer
-  (e.g. 5/10/15/30-min reach) — explicitly requested by the proposal, not yet present.
-- **Region selector:** currently HCMC-only; wire once Bình Dương data lands.
+- ✅ **C7 time-range filter (done 2026-07-06):** Map Explorer metric "POIs reachable
+  within N-min walk" with a 5/10/15/30-min `select_slider`; reachability precomputed per
+  hexagon per category (`{cat}_reach_{N}min`) with the pipeline's ×1.35 @ 5 km/h model.
+- ✅ **Region selector (done):** HCMC ↔ Bình Dương switch wired through `data_loader`.
 - **Composite metrics not yet built (from the original 8):** Essential Services Score,
   Motorbike 30-min Reach (10 km geodesic — important for BD's spread-out geography),
   Wet-Market walk-time, full Public-Transport-Desert surfacing.

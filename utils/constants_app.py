@@ -48,12 +48,19 @@ METRIC_NAMES = {
     'numPOIsIn2km': 'No. of POIs within 2 km',
 }
 
-# Metrics that will be available after running the VietMap API pipeline
+# Travel-time metrics from the walk-time estimation pipeline
 FUTURE_METRICS = {
     'avgTimeTo2kmPOIs':   'Avg. walk time to POIs (min)',
     'minTimeTo2kmPOIs':   'Walk time to nearest POI (min)',
-    'numPOIsIn15MinWalk': 'No. of POIs within 15-min walk',
 }
+
+# Walk-time reachability metric (C7 time-range filter). The choropleth colours
+# hexagons by how many category POIs are reachable within the selected walk-time
+# threshold; columns are precomputed per hexagon as `{cat}_reach_{N}min`.
+REACH_METRIC_KEY = 'reach'
+REACH_METRIC_LABEL = 'POIs reachable within N-min walk'
+REACH_THRESHOLDS_MIN = [5, 10, 15, 30]
+REACH_DEFAULT_MIN = 15
 
 # Composite metrics (Phase 2 — computed from existing POI + census data, no API needed)
 # Maps column_key → display_label

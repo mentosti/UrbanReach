@@ -19,6 +19,7 @@ import argparse
 import sys
 import os
 import ast
+import math
 import pickle
 
 import pandas as pd
@@ -73,10 +74,10 @@ with open(os.path.join(DATA_DIR, HEXPOLY_PKL), 'rb') as f:
 print(f"  {len(dfHexWithPolygon)} hexagons with polygons")
 
 # ---------------------------------------------------------------------------
-# 2. Build POI lookup
+# 2. Build POI lookup (coords included for the reachability computation)
 # ---------------------------------------------------------------------------
 poi_lookup = (
-    dfAllPOIs.set_index('id2')[['poiCat', 'poiType']]
+    dfAllPOIs.set_index('id2')[['poiCat', 'poiType', 'lat', 'long']]
     .to_dict('index')
 )
 
@@ -89,6 +90,27 @@ CATEGORIES = [
 ]
 TRANSIT_TYPES = {'TRAM_XE_BUYT', 'TRAM_XE_BUYT_THUY', 'TRAM_METRO'}
 SCHOOL_TYPES = {'TRUONG_TH', 'TRUONG_THCS', 'TRUONG_THPT'}
+
+# Walk-time reachability (C7 time-range filter). Same estimation model the
+# pipeline uses for numPOIsIn15MinWalk: straight-line × 1.35 detour @ 5 km/h,
+# capped at the 2 km geofence. For each threshold we precompute, per hexagon and
+# per category group, how many POIs are reachable on foot within that many
+# minutes — so the Map Explorer can switch thresholds with no on-the-fly work.
+WALK_MPS = 5000 / 3600
+DETOUR = 1.35
+GEOFENCE_M = 2000
+REACH_THRESHOLDS_MIN = [5, 10, 15, 30]
+REACH_MAX_S = [t * 60 for t in REACH_THRESHOLDS_MIN]
+REACH_GROUPS = CATEGORIES + ['MAM_NON', 'TRUONG_HOC', 'GTCC', 'CHO_count', 'TAT_CA']
+
+
+def _haversine_m(lat1, lon1, lat2, lon2):
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
 
 print("Computing POI counts per hexagon (this may take 1–2 minutes)...")
 rows = []
@@ -107,6 +129,8 @@ for i, (_, hexRow) in enumerate(dfHex.iterrows()):
 
     cat_counts = {cat: 0 for cat in CATEGORIES}
     mam_non = truong_hoc = gtcc = cho_count = 0
+    reach = {g: [0] * len(REACH_THRESHOLDS_MIN) for g in REACH_GROUPS}
+    hlat, hlon = float(hexRow['latitude']), float(hexRow['longitude'])
 
     for poi_id in poi_ids:
         info = poi_lookup.get(poi_id)
@@ -125,6 +149,35 @@ for i, (_, hexRow) in enumerate(dfHex.iterrows()):
         if ptype == 'CHO':
             cho_count += 1
 
+        # walk-time reachability buckets
+        try:
+            d = _haversine_m(hlat, hlon, float(info['lat']), float(info['long']))
+        except (TypeError, ValueError):
+            continue
+        if d > GEOFENCE_M:
+            continue
+        tt = round(d * DETOUR / WALK_MPS)
+        groups_hit = ['TAT_CA']
+        if cat in cat_counts:
+            groups_hit.append(cat)
+        if ptype == 'TRUONG_MAM_NON':
+            groups_hit.append('MAM_NON')
+        if ptype in SCHOOL_TYPES:
+            groups_hit.append('TRUONG_HOC')
+        if ptype in TRANSIT_TYPES:
+            groups_hit.append('GTCC')
+        if ptype == 'CHO':
+            groups_hit.append('CHO_count')
+        for ti, max_s in enumerate(REACH_MAX_S):
+            if tt <= max_s:
+                for g in groups_hit:
+                    reach[g][ti] += 1
+
+    reach_cols = {
+        f'{g}_reach_{t}min': reach[g][ti]
+        for g in REACH_GROUPS
+        for ti, t in enumerate(REACH_THRESHOLDS_MIN)
+    }
     rows.append({
         'hexagon_id': hexRow['hexagon_id'],
         'ward': hexRow['ward'],
@@ -138,11 +191,15 @@ for i, (_, hexRow) in enumerate(dfHex.iterrows()):
         'CHO_count': cho_count,
         'transit_desert': int(gtcc == 0),
         'TAT_CA': sum(cat_counts.values()),
+        **reach_cols,
     })
 
 dfHexMetrics = pd.DataFrame(rows)
 dfHexMetrics['wardDistHex'] = dfHexMetrics['ward'] + ' - ' + dfHexMetrics['district']
-print(f"  Done: {len(dfHexMetrics)} hexagons")
+_reach_col_names = [c for c in dfHexMetrics.columns if '_reach_' in c]
+dfHexMetrics[_reach_col_names] = dfHexMetrics[_reach_col_names].astype('int16')
+print(f"  Done: {len(dfHexMetrics)} hexagons "
+      f"({len(_reach_col_names)} walk-time reachability columns)")
 
 # ---------------------------------------------------------------------------
 # 4. Process census demographics (regions with census data only)

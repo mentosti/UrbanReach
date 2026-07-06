@@ -70,9 +70,18 @@
 
 ## 🟡 Medium priority — explicitly requested, smaller effort
 
-- [ ] **5. Time-range filter** (C7) — travel-time threshold control (5/10/15/30-min) in Map Explorer
+- [x] **5. Time-range filter (C7) — DONE 2026-07-06** — walk-time threshold control
+  (5/10/15/30-min) in Map Explorer. New metric "POIs reachable within N-min walk" +
+  a `select_slider`; colours each hexagon by category POIs reachable within the chosen
+  time. Reachability precomputed in `generate_app_data.py` as `{cat}_reach_{5,10,15,30}min`
+  (48 cols, int16, ~1.6 MB) using the SAME model as the pipeline (straight-line ×1.35 @
+  5 km/h, 2 km geofence) — verified `reach_15min` matches the pipeline's independent
+  `numPOIsIn15MinWalk` to 94–99.9% exact (means within 0.4%). Works for **both regions**
+  (BD 15-min reach mean 3.5 vs HCMC 20.0 POIs — the target gap). Rebuild: `bash run_gen.sh`
+  + `python generate_app_data.py --region BD`.
 - [ ] **6. Narrative summary report** (C11) — zone table + gap stats + map snapshots + written implications
-- [ ] **7. Region selector** — HCMC / Bình Dương switch (wire once BD data exists)
+- [x] **7. Region selector — DONE** — HCMC ↔ Bình Dương switch wired through
+  `utils/data_loader.py` (`region_selector()`, REGION in every cache key); all 5 pages.
 - [ ] **8. Fix Home-page hardcoding** — `streamlit_app.py` static "16,858 / HCMC / 322 wards" → reflect loaded data (ward_metrics = 320)
 
 ## 🟢 Lower priority — enrichment & research output

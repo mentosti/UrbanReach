@@ -67,7 +67,7 @@ For each hex, we compute:
 | POI count within 2 km | Number of facilities reachable within 2 km geodesic radius | **Available** |
 | Avg. walk time to POIs | Mean walking minutes to POIs within 2 km (via VietMap routing) | *Requires API run* |
 | Min. walk time to nearest | Minutes to the single nearest POI | *Requires API run* |
-| POIs within 15-min walk | Count of POIs reachable on foot in 15 minutes | *Requires API run* |
+| POIs within N-min walk | Count of POIs reachable on foot within a selectable threshold (5/10/15/30 min) | **Available** |
 
 ### Data Sources
 - **POIs**: VietMap API export (Nov 2024 – Feb 2025)
