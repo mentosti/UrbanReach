@@ -21,7 +21,6 @@ from utils.constants_app import (
 st.set_page_config(page_title="Map Explorer — UrbanReach", layout="wide")
 st.title("Map Explorer")
 REGION = region_selector()
-_center, _zoom = REGION_CENTER.get(REGION, (None, None))
 
 # ---------------------------------------------------------------------------
 # Cached helpers — expensive work lives here, not in the render path
@@ -67,16 +66,51 @@ def _bivariate_geojson_cached(REGION: str, access_col: str, demo_col: str) -> st
 
 
 @st.cache_data(show_spinner=False)
-def _poi_layer_cached(REGION: str, cat_key: str, cat_label: str):
-    """Cache the POI MarkerCluster per category — rebuilds only on category change."""
-    return build_poi_layer(load_pois(REGION), cat_key, cat_label)
-
-
-@st.cache_data(show_spinner=False)
 def _hex_coords(REGION: str) -> pd.DataFrame:
     """Lightweight coords table for click-to-hex lookup (no geometry column)."""
     gdf = load_hex_metrics(REGION)
     return gdf[['hexagon_id', 'latitude', 'longitude', 'wardDistHex']].copy()
+
+
+def _build_map(
+    region: str, view_mode: str, column: str, display_label: str,
+    show_desert: bool, show_pois: bool, cat_key: str, cat_label: str,
+    access_col: str, demo_biv_col, access_label_sel: str, demo_biv_label_str: str,
+):
+    """Assemble the complete folium map for the current controls.
+
+    NOTE: built fresh on every fragment run (not cached). st_folium re-injects the
+    map's <script> into the iframe on each rerun and requires unique element IDs, so a
+    cached/reused map object triggers a JS "identifier already declared" collision and
+    breaks the map. The expensive per-interaction redraw is therefore inherent to
+    st_folium; the heavy GeoJSON is kept small (5-decimal coords) to blunt its cost,
+    and only this fragment reruns on a click (the sidebar stays put).
+    """
+    center, zoom = REGION_CENTER.get(region, (None, None))
+    m = build_base_map(center=center, zoom=zoom, online=bool(region))
+
+    if view_mode == "Accessibility":
+        cached_json = _hex_geojson_cached(region, column, show_desert)
+        hex_layer, colormap = build_hex_choropleth(
+            None, column, display_label, geojson_str=cached_json
+        )
+        hex_layer.add_to(m)
+        if colormap is not None:
+            add_colorbar(m, colormap, display_label)
+    elif demo_biv_col:
+        cached_json = _bivariate_geojson_cached(region, access_col, demo_biv_col)
+        biv_layer = build_bivariate_choropleth(
+            None, access_col, demo_biv_col, access_label_sel, demo_biv_label_str,
+            geojson_str=cached_json,
+        )
+        biv_layer.add_to(m)
+        build_bivariate_legend(m, access_label_sel, demo_biv_label_str)
+
+    if show_pois:
+        build_poi_layer(load_pois(region), cat_key, cat_label).add_to(m)
+
+    LayerControl(collapsed=False).add_to(m)
+    return m
 
 
 # ---------------------------------------------------------------------------
@@ -251,42 +285,22 @@ def _map_section(
     demo_biv_col,
     demo_biv_label_str: str,
 ):
-    map_obj = build_base_map(center=_center, zoom=_zoom, online=bool(REGION))
-
-    if view_mode == "Accessibility":
-        cached_json = _hex_geojson_cached(REGION, column, show_desert)
-        hex_layer, colormap = build_hex_choropleth(
-            None, column, display_label, geojson_str=cached_json
-        )
-        hex_layer.add_to(map_obj)
-        if colormap is not None:
-            add_colorbar(map_obj, colormap, display_label)
-    else:
-        if demo_biv_col:
-            cached_json = _bivariate_geojson_cached(REGION, access_col, demo_biv_col)
-            biv_layer = build_bivariate_choropleth(
-                None, access_col, demo_biv_col, access_label_sel, demo_biv_label_str,
-                geojson_str=cached_json,
-            )
-            biv_layer.add_to(map_obj)
-            build_bivariate_legend(map_obj, access_label_sel, demo_biv_label_str)
-
-    if show_pois:
-        poi_layer = _poi_layer_cached(REGION, cat_key, cat_label)
-        poi_layer.add_to(map_obj)
-
-    LayerControl(collapsed=False).add_to(map_obj)
+    map_obj = _build_map(
+        REGION, view_mode, column, display_label, show_desert, show_pois,
+        cat_key, cat_label, access_col, demo_biv_col, access_label_sel, demo_biv_label_str,
+    )
 
     map_col, stats_col = st.columns([3, 1])
 
     with map_col:
-        # Stable key: preserves zoom/pan state between sidebar changes.
-        # "bounds" removed: zoom/pan no longer sends events back to Streamlit.
+        # Stable key preserves zoom/pan; "bounds" excluded so pan/zoom never reruns.
+        # last_object_clicked fires when a hexagon POLYGON is clicked (last_clicked
+        # only fires on the bare base map, which the choropleth fully covers).
         map_state = st_folium(
             map_obj,
             width="100%",
             height=620,
-            returned_objects=["last_clicked"],
+            returned_objects=["last_clicked", "last_object_clicked"],
             key="main_map",
         )
 
@@ -336,9 +350,11 @@ def _map_section(
                 dvals = gdf_hex[demo_biv_col].dropna()
                 st.metric(f"{demo_biv_label_str} median", f"{dvals.median():.1f}%")
 
-    # Clicked hexagon info — nearest-hex lookup on lightweight coords cache
-    if map_state and map_state.get("last_clicked"):
-        clicked = map_state["last_clicked"]
+    # Clicked hexagon info — nearest-hex lookup on lightweight coords cache.
+    # Prefer last_object_clicked (fires on the choropleth polygon); fall back to
+    # last_clicked (bare base map) for the rare click outside any hexagon.
+    clicked = (map_state or {}).get("last_object_clicked") or (map_state or {}).get("last_clicked")
+    if clicked:
         lat, lng = clicked.get("lat"), clicked.get("lng")
         if lat and lng:
             coords = _hex_coords(REGION)

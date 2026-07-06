@@ -22,8 +22,10 @@ import ast
 import math
 import pickle
 
+import numpy as np
 import pandas as pd
 import geopandas as gpd
+import shapely
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument('--region', choices=['HCMC', 'BD'], default='HCMC')
@@ -322,6 +324,12 @@ else:
 before = len(gdfHex)
 gdfHex = gdfHex[gdfHex['geometry'].notna()].copy()
 print(f"  {len(gdfHex)} hexagons with valid geometry (dropped {before - len(gdfHex)})")
+
+# Round polygon coordinates to 5 decimals (~1 m). Adjacent hexes share the same
+# rounding grid so no gaps/overlaps appear, but the GeoJSON the map ships to the
+# browser shrinks ~20% → faster parse + redraw (the choropleth is the heavy layer).
+gdfHex['geometry'] = shapely.transform(gdfHex['geometry'].values, lambda c: np.round(c, 5))
+print("  Rounded hexagon geometry to 5 decimals (smaller GeoJSON payload)")
 
 # ---------------------------------------------------------------------------
 # 8. Save hex metrics GeoDataFrame
