@@ -279,6 +279,8 @@ with table_col:
         show_cols = ['Zone', 'hex_count', 'area_km2']
         if 'District' in summary_df.columns:
             show_cols.append('District')
+        if 'n_districts' in summary_df.columns:
+            show_cols.append('n_districts')
         if 'avg_metric' in summary_df.columns:
             show_cols.append('avg_metric')
         gap_cols = [c for c in summary_df.columns if c.endswith('gap (%)')]
@@ -288,6 +290,7 @@ with table_col:
         rename = {
             'hex_count': 'Hexagons',
             'area_km2':  'Area (km²)',
+            'n_districts': 'Districts',
             'avg_metric': f'Avg {metric_short}',
         }
         if 'avg_metric' in df_display.columns and 'TimeTo' in metric_col:
@@ -297,7 +300,8 @@ with table_col:
         st.dataframe(df_display, use_container_width=True, height=440, hide_index=True)
 
         export_df = summary_df.drop(
-            columns=['center_lat', 'center_lon', 'zone_id'], errors='ignore'
+            columns=['center_lat', 'center_lon', 'zone_id', 'district_primary'],
+            errors='ignore',
         )
         st.download_button(
             "Download zone data (CSV)",

@@ -54,6 +54,10 @@ def _analyse(region: str) -> dict:
     gdf['is_underserved'] = classify_underserved(gdf, ACCESS_COL, DESERT_PCT)
     gdf['zone_id'] = cluster_underserved(gdf, 'is_underserved', min_hex=2)
     zones = summarize_zones(gdf, ACCESS_COL)
+    # true count of distinct districts any zone touches (zones can span several)
+    zh = gdf[gdf['zone_id'] > 0]
+    n_zone_districts = int(zh.loc[zh['district'].astype(str).str.strip() != '',
+                                  'district'].nunique()) if 'district' in gdf.columns else 0
 
     # City-wide category scarcity: share of hexagons with ZERO of a category in 2 km
     scarcity = {}
@@ -100,6 +104,7 @@ def _analyse(region: str) -> dict:
         'pct_desert': float((s <= desert_thr).mean() * 100),
         'scores_series': s.tolist(),
         'zones': zones,
+        'n_zone_districts': n_zone_districts,
         'scarcity': scarcity,
         'exposure': exposure,
         'bottom_wards': bottom,
@@ -111,7 +116,7 @@ A = _analyse(REGION)
 zones = A['zones']
 n_zones = len(zones)
 zone_area = float(zones['area_km2'].sum()) if n_zones else 0.0
-districts = sorted(zones['District'].unique().tolist()) if (n_zones and 'District' in zones) else []
+n_zone_districts = A['n_zone_districts']
 
 st.caption(
     f"Region: **{REGION_LABEL}**  ·  generated {date.today().isoformat()}  ·  "
@@ -137,7 +142,7 @@ summary_lines = [
     f"**{A['pct_desert']:.0f}%** of hexagons fall in the bottom {DESERT_PCT}% (\"access "
     f"deserts\"), and these cluster into **{n_zones}** contiguous underserved zones "
     f"spanning **{zone_area:,.0f} km²**"
-    + (f" across {len(districts)} districts." if districts else "."),
+    + (f" and touching **{n_zone_districts}** districts." if n_zone_districts else "."),
 ]
 if exp.get('has_pop'):
     summary_lines.append(
@@ -183,14 +188,16 @@ st.divider()
 st.header("Underserved zones — evidence")
 if n_zones:
     gap_cols = [c for c in zones.columns if c.endswith('gap (%)')]
-    show = zones[['Zone', 'District', 'hex_count', 'area_km2'] + gap_cols].rename(
-        columns={'hex_count': 'Hexagons', 'area_km2': 'Area (km²)'}
+    base_cols = ['Zone', 'District', 'n_districts', 'hex_count', 'area_km2']
+    show = zones[[c for c in base_cols if c in zones.columns] + gap_cols].rename(
+        columns={'hex_count': 'Hexagons', 'area_km2': 'Area (km²)', 'n_districts': 'Districts'}
     )
     st.dataframe(show, use_container_width=True, hide_index=True)
     st.caption(
-        "Zones are contiguous clusters (DBSCAN) of bottom-quintile hexagons. "
-        "Gap % = how far the zone's average category access sits below the region "
-        "average (higher = worse shortfall). Zone 1 is the largest by hexagon count."
+        "Zones are contiguous clusters (DBSCAN) of bottom-quintile hexagons. **District** "
+        "lists every district a zone touches (by hex share, then \"+N\"); **Districts** is "
+        "that count — a zone can span several. Gap % = how far the zone's average category "
+        "access sits below the region average. Zone 1 is the largest by hexagon count."
     )
 else:
     st.info("No contiguous underserved zones detected at the current threshold.")
@@ -255,21 +262,25 @@ implications = []
 if n_zones:
     z1 = zones.iloc[0]
     gap_cols = [c for c in zones.columns if c.endswith('gap (%)')]
+    z1_prim = z1.get('district_primary') or z1.get('District', 'n/a')
+    z1_nd = int(z1.get('n_districts', 1) or 1)
+    z1_span = f", spanning {z1_nd} districts" if z1_nd > 1 else ""
     if gap_cols:
         worst = max(gap_cols, key=lambda c: z1[c])
         worst_name = worst.replace(' gap (%)', '')
         implications.append(
-            f"The largest underserved zone, **{z1['Zone']} in {z1.get('District', 'n/a')}** "
-            f"({int(z1['hex_count'])} hexagons, {z1['area_km2']:.0f} km²), has its widest "
+            f"The largest underserved zone (**{z1['Zone']}**, centred on **{z1_prim}**{z1_span}; "
+            f"{int(z1['hex_count'])} hexagons, {z1['area_km2']:.0f} km²) has its widest "
             f"shortfall in **{worst_name}** ({int(z1[worst])}% below the region average) — "
-            f"a priority location for new {worst_name.lower()} provision."
+            f"a priority for new {worst_name.lower()} provision."
         )
     if len(zones) >= 3:
         top3 = zones.head(3)
+        prim = sorted({d for d in top3.get('district_primary', pd.Series(dtype=str)) if str(d).strip()})
+        where = f"centred on {', '.join(prim)}" if prim else "across multiple districts"
         implications.append(
             f"The three largest zones alone cover **{top3['area_km2'].sum():.0f} km²** "
-            f"across {', '.join(sorted(top3['District'].unique())) if 'District' in top3 else 'multiple districts'}; "
-            "targeting these first addresses the biggest contiguous gaps."
+            f"({where}); targeting these first addresses the biggest contiguous gaps."
         )
 if scar:
     worst_cat, worst_pct = next(iter(scar.items()))
@@ -311,12 +322,12 @@ def _build_markdown() -> str:
     ]
     if n_zones:
         gap_cols = [c for c in zones.columns if c.endswith('gap (%)')]
-        hdr = ['Zone', 'District', 'Hexagons', 'Area (km²)'] + gap_cols
+        hdr = ['Zone', 'Districts (by share)', '#', 'Hexagons', 'Area (km²)'] + gap_cols
         lines.append('| ' + ' | '.join(hdr) + ' |')
         lines.append('|' + '|'.join(['---'] * len(hdr)) + '|')
         for _, r in zones.iterrows():
-            row = [str(r['Zone']), str(r.get('District', '')), str(int(r['hex_count'])),
-                   f"{r['area_km2']:.0f}"] + [str(int(r[c])) for c in gap_cols]
+            row = [str(r['Zone']), str(r.get('District', '')), str(int(r.get('n_districts', 1))),
+                   str(int(r['hex_count'])), f"{r['area_km2']:.0f}"] + [str(int(r[c])) for c in gap_cols]
             lines.append('| ' + ' | '.join(row) + ' |')
     else:
         lines.append("_None detected at the current threshold._")

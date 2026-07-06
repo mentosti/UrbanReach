@@ -36,6 +36,30 @@ def is_high_bad(metric_col: str) -> bool:
     return any(k in metric_col for k in _HIGH_IS_BAD)
 
 
+def _nonblank(series: pd.Series) -> pd.Series:
+    """District value-counts over non-empty entries, descending by frequency."""
+    return series[series.astype(str).str.strip() != ''].value_counts()
+
+
+def _district_primary(series: pd.Series) -> str:
+    """The single most common (plurality) non-blank district in the zone."""
+    vc = _nonblank(series)
+    return vc.index[0] if len(vc) else ''
+
+
+def _district_label(series: pd.Series, top_n: int = 3) -> str:
+    """Composite label for a zone: the top districts by hex share, then '+N' for
+    the remainder. A large zone can straddle several districts, so labelling it by
+    the single mode (as the old code did) hid that it spanned many."""
+    vc = _nonblank(series)
+    names = list(vc.index)
+    if not names:
+        return '—'
+    label = ', '.join(names[:top_n])
+    extra = len(names) - top_n
+    return f'{label} +{extra}' if extra > 0 else label
+
+
 def classify_underserved(
     gdf: pd.DataFrame,
     metric_col: str,
@@ -116,7 +140,10 @@ def summarize_zones(gdf: pd.DataFrame, metric_col: str) -> pd.DataFrame:
     Return a per-zone summary DataFrame.
 
     Columns always present:
-      Zone, zone_id, hex_count, area_km2, District, center_lat, center_lon
+      Zone, zone_id, hex_count, area_km2, center_lat, center_lon
+    District columns (when 'district' is in gdf):
+      District (composite "A, B, C +N" of all districts the zone touches, by share),
+      district_primary (the single plurality district), n_districts (distinct count)
     Optional (when metric_col is in gdf):
       avg_metric, worst_metric
     Gap columns (when core categories present):
@@ -148,9 +175,10 @@ def summarize_zones(gdf: pd.DataFrame, metric_col: str) -> pd.DataFrame:
             agg[f'{name} gap (%)'] = gap.round(0).astype(int)
 
     if 'district' in zones.columns:
-        agg['District'] = zones.groupby('zone_id')['district'].agg(
-            lambda x: x.mode().iloc[0]
-        )
+        grp_d = zones.groupby('zone_id')['district']
+        agg['District'] = grp_d.agg(_district_label)          # "A, B, C +N" (all districts)
+        agg['district_primary'] = grp_d.agg(_district_primary)  # plurality district (single name)
+        agg['n_districts'] = grp_d.agg(lambda s: int(len(_nonblank(s))))
 
     agg = agg.reset_index()
     agg['area_km2'] = (agg['hex_count'] * HEX_AREA_KM2).round(1)
