@@ -15,7 +15,7 @@ from utils.zones import (
     is_high_bad,
     summarize_zones,
 )
-from utils.constants_app import CAT_NAMES_EN, COMPOSITE_METRIC_NAMES
+from utils.constants_app import CAT_NAMES_EN, COMPOSITE_METRIC_NAMES, HEX_AREA_KM2
 
 st.set_page_config(page_title="Underserved Zones — UrbanReach", layout="wide")
 st.title("Underserved Zone Analysis")
@@ -218,7 +218,7 @@ k2.metric(
          f"{n_flagged - n_in_zones:,} fell in clusters below the min. zone size.",
 )
 k3.metric("City coverage", f"{n_in_zones / _TOTAL_HEX * 100:.1f}%")
-k4.metric("Total zone area", f"{n_in_zones * 0.737:.0f} km²")
+k4.metric("Total zone area", f"{n_in_zones * HEX_AREA_KM2:.0f} km²")
 
 st.divider()
 

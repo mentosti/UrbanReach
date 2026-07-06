@@ -1,14 +1,14 @@
 """
 POI recommendation by cluster (H3 parent cells) using Google review ratings.
 
-The app's hexagons are H3 resolution 8 (~460 m edge). H3 cells nest hierarchically,
+The app's hexagons are H3 resolution 9 (≈ 0.12 km²). H3 cells nest hierarchically,
 so we aggregate POIs into larger **parent cells** to form "clusters", then pick the
 best-rated POI per category within each cluster.
 
-Resolution → approximate cluster size (edge length / children of res 8):
-    res 7  ≈ 1.2 km edge   (~7 res-8 hexes)      "neighbourhood"
-    res 6  ≈ 3.2 km edge   (~49 res-8 hexes)     "district-ish"
-    res 5  ≈ 8.5 km edge   (~343 res-8 hexes)    "city-zone"
+Resolution → approximate cluster size (edge length / children of res 9):
+    res 7  ≈ 1.2 km edge   (~49 res-9 hexes)     "neighbourhood"
+    res 6  ≈ 3.2 km edge   (~343 res-9 hexes)    "district-ish"
+    res 5  ≈ 8.5 km edge   (~2401 res-9 hexes)   "city-zone"
 
 All functions are pure; the Streamlit page wraps them in @st.cache_data.
 """

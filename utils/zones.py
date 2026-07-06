@@ -9,6 +9,8 @@ Workflow:
 import numpy as np
 import pandas as pd
 
+from utils.constants_app import HEX_AREA_KM2
+
 # 12 categorical colours that cycle for zone IDs
 ZONE_PALETTE = [
     '#d73027', '#4575b4', '#1a9850', '#762a83', '#e08214',
@@ -148,7 +150,7 @@ def summarize_zones(gdf: pd.DataFrame, metric_col: str) -> pd.DataFrame:
         )
 
     agg = agg.reset_index()
-    agg['area_km2'] = (agg['hex_count'] * 0.737).round(1)
+    agg['area_km2'] = (agg['hex_count'] * HEX_AREA_KM2).round(1)
     agg.insert(0, 'Zone', 'Zone ' + agg['zone_id'].astype(str))
 
     return agg.sort_values('zone_id').reset_index(drop=True)

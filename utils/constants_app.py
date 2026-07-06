@@ -71,6 +71,12 @@ COMPOSITE_METRIC_NAMES = {
     'ratio_school_child':        'School / Child Ratio',
 }
 
+# Area of one H3 resolution-9 hexagon in km² (the grid's cell size). Measured from
+# the actual cell polygons via UTM zone 48N (EPSG:32648): 0.1204 km² for both HCMC
+# and Bình Dương. The old code assumed the res-8 value (0.737) and overstated every
+# hexagon-count-based area ~6×.
+HEX_AREA_KM2 = 0.12
+
 # ---------------------------------------------------------------------------
 # Map config
 # ---------------------------------------------------------------------------
