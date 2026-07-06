@@ -82,7 +82,28 @@
 - [ ] **6. Narrative summary report** (C11) — zone table + gap stats + map snapshots + written implications
 - [x] **7. Region selector — DONE** — HCMC ↔ Bình Dương switch wired through
   `utils/data_loader.py` (`region_selector()`, REGION in every cache key); all 5 pages.
-- [ ] **8. Fix Home-page hardcoding** — `streamlit_app.py` static "16,858 / HCMC / 322 wards" → reflect loaded data (ward_metrics = 320)
+- [x] **8. Fix Home-page hardcoded stats — DONE 2026-07-06** — verified every figure
+  against the data (kept hardcoded, no page-load fetch): POIs 15,391+→**15,381**,
+  types 26→**25**, wards 322→**320**, and the H3 grid **res 8→res 9** (~460 m→**~215 m**
+  edge, ≈ 0.12 km²/cell; res 8 would be 6× HCMC's land area — impossible). Same res-8
+  error also inflated zone areas ~6× (`0.737`→`HEX_AREA_KM2=0.12` in `utils/zones.py`,
+  `pages/02`, measured via UTM) and was wrong in `utils/recommend.py`'s docstring.
+
+## 🔵 Map performance (from the 2026-07-06 "speed up the map" investigation)
+
+- [x] **Smaller GeoJSON + hex-detail expander fix — DONE** — polygon coords rounded to
+  5 dp (~20% smaller payload → faster redraws); click detail now reads
+  `last_object_clicked` so the panel actually opens.
+- [ ] **Eliminate the per-click map redraw — needs a WebGL layer (pydeck).** st_folium
+  fundamentally re-renders the whole map on every interaction: caching the folium object
+  to skip the redraw is impossible (it re-injects the map `<script>` each rerun and
+  needs unique element IDs — a reused object crashes with "Identifier
+  `layer_control_div_X` has already been declared", confirmed live). And receiving a
+  click at all requires st_folium, which always re-renders. The only real fix is to
+  replace the folium choropleth in **`pages/01_Map_Explorer.py`** with
+  **`st.pydeck_chart` + deck.gl `H3HexagonLayer`** (GPU; takes `hexagon_id` H3 cells
+  directly; recolours + handles clicks with no full re-render). Scope: Map Explorer only;
+  re-wire tooltip, layer control, offline tiles. Est. medium. Keep folium as fallback.
 
 ## 🟢 Lower priority — enrichment & research output
 
