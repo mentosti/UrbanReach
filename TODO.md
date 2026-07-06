@@ -19,11 +19,13 @@
 
 ## 🔴 High priority — closes proposal gaps
 
-- [ ] **1. API-routed verification sample** (C4) — **the proposal's core scientific method**
-  - All HCMC travel times are currently straight-line **estimation** (×1.35 @ 5 km/h); **0 % API-routed**
-  - Run VietMap on 1–2 representative districts (~10–20k calls) via `run_travel_times.sh`
-  - Compare against estimates; document tolerance → proves "real travel times via routing API"
-  - Without this, the proposal's central innovation (API routing vs. straight-line) is unproven
+- [x] **1. API-routed verification sample (C4) — DONE 2026-07-06** (`docs/C4_VERIFICATION.md`)
+  - 2,000 stratified hex→POI pairs in Quận 3, VietMap `vehicle=foot`, 0 API failures
+  - **r = 0.970, median APE 9.4%, 89% within ±25%**; implied detour 1.28 [1.19–1.38] vs
+    model 1.35 → estimates are slightly conservative (overstate times) — good property for
+    underserved detection. Scope limitation (1 central district) documented.
+  - Rerun/extend: `python scripts/verify_travel_times_c4.py --sample-only` (WSL) →
+    `node scripts/c4_fetch.js` (Windows — WSL can't resolve maps.vietmap.vn) → `--report-only`
 - [x] **2. Bình Dương POI acquisition — DONE 2026-07-05** (`osm_poi_fetcher.py` +
   `make_bd_harvest_input.py`/`harvest_bd_pois.py`): **3,587 verified POIs** in former BD
   (2,148 OSM + 1,439 Google-harvest; 100% valid coords, 93% ward-tagged). C1's "≥5,000"

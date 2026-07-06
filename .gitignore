@@ -41,3 +41,4 @@ data/ratings/*
 !data/BD_ward_mapping_old2new.csv
 !data/BD_old_ward_population.csv
 !data/BD_new_ward_population.csv
+!outputs/verification/
