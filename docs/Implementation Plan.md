@@ -38,7 +38,7 @@ Every measurable threshold from the proposal, with where it is met and current s
 | C9 | **Visual identification of underserved population clusters** | Content 2/3 | ✅ Done (Underserved Zones page) |
 | C10 | **≥ 3 underserved zones** with supporting evidence | Content 3 | ✅ Done (zone detection + gap table + CSV) |
 | C11 | **Summary report** with visual + statistical justification | Content 3 | ⚠️ Partial (Report page exports data; no narrative report) |
-| C12 | **1 academic paper** submitted to **EIUSC 2026** | Content 3 | ❌ Not started |
+| C12 | **1 academic paper** submitted to **EIUSC 2026** | Content 3 | ⚠️ Draft complete (`docs/paper_draft.md`); pending Word formatting + submission |
 
 Legend: ✅ done · ⚠️ partial / at risk · ❌ not started
 

@@ -110,7 +110,13 @@
 - [ ] **9. Missing composite metrics** (4 of original 8): Motorbike 30-min reach (10 km geodesic — key for BD), Essential Services Score, Wet-Market walk-time, full Public-Transport-Desert surfacing
 - [ ] **10. Richer demographics**: education attainment (income proxy), urban/rural class, pop-growth, BD industrial-worker %; document income as unavailable
 - [ ] **11. Spatial statistics for the paper**: Moran's I / descriptive stats (Content 3)
-- [ ] **12. EIUSC 2026 paper draft** (C12)
+- [x] **12. EIUSC 2026 paper draft (C12) — DRAFTED 2026-07-07** (`docs/paper_draft.md`)
+  Full manuscript in the EIUSC template structure (INTRO / METHODOLOGY / RESULTS /
+  CONCLUSION / REFERENCES), ~3,600 words (abstract 192, within 100–200), APA-7 refs,
+  symbol-free title+abstract per template rule. Every figure grounded in verified
+  results (C4 r=0.97; HCMC/BD zone + demographic numbers). TODO before submission:
+  paste into the Word template, insert dashboard figures, and complete the three
+  proposal-carried refs (Beresnev, Elvas, Tran Hoang Vu) from the proposal bibliography.
 
 ## ⚪ Optional / nice-to-have
 
