@@ -24,6 +24,12 @@ Implications:
   underestimated, and vice versa.
 - Age percentages are 2019 structure applied to 2025 totals — fine for mapping, note
   the vintage if quoting absolute elderly/children counts.
+- **Sensitivity (verified 2026-07-17):** the paper's headline exposure figure — share of
+  population in bottom-quintile-accessibility wards — is **20.5% under BOTH** the
+  2025-harmonized totals (2.21M/10.79M) and the raw 2019 census (1.84M/8.98M), so it
+  does not depend on the interpolation. Method is named in the paper as
+  population-weighted areal interpolation (crosswalk), cited to Logan/Xu/Stults 2014
+  (Longitudinal Tract Database).
 
 **BD ward naming:** new wards only (post-merger). Old→new composition (with area
 fractions) lives in `data/BD_ward_mapping_old2new.csv` — the bridge for any future
