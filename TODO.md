@@ -110,13 +110,16 @@
 - [ ] **9. Missing composite metrics** (4 of original 8): Motorbike 30-min reach (10 km geodesic — key for BD), Essential Services Score, Wet-Market walk-time, full Public-Transport-Desert surfacing
 - [ ] **10. Richer demographics**: education attainment (income proxy), urban/rural class, pop-growth, BD industrial-worker %; document income as unavailable
 - [ ] **11. Spatial statistics for the paper**: Moran's I / descriptive stats (Content 3)
-- [x] **12. EIUSC 2026 paper draft (C12) — DRAFTED 2026-07-07** (`docs/paper_draft.md`)
-  Full manuscript in the EIUSC template structure (INTRO / METHODOLOGY / RESULTS /
-  CONCLUSION / REFERENCES), ~3,600 words (abstract 192, within 100–200), APA-7 refs,
-  symbol-free title+abstract per template rule. Every figure grounded in verified
-  results (C4 r=0.97; HCMC/BD zone + demographic numbers). TODO before submission:
-  paste into the Word template, insert dashboard figures, and complete the three
-  proposal-carried refs (Beresnev, Elvas, Tran Hoang Vu) from the proposal bibliography.
+- [x] **12. EIUSC 2026 paper draft (C12) — DRAFTED 2026-07-07, strengthened 2026-07-17**
+  (`docs/paper_draft.md`, ~4,600 words; abstract 192). Structure per EIUSC template;
+  all 14 APA-7 refs verified (incl. 2 Vietnam-corroborating: Hoang 2019 parks, Le 2022
+  healthcare). Results now include the N-min reachability findings (HCMC 20.0 vs BD 3.5
+  POIs @15 min; 41% vs 61% of cells reach none) + ratings match-quality evidence (26 m
+  median, ~90% A-confidence, 1,049 chain-collisions resolved). 7 figures in
+  `docs/figures/` (fig1–6 from `scripts/make_paper_figures.py`; fig7a/b = live app
+  screenshots). **Vietnamese version**: `docs/paper_draft_vi.md` (full translation, for
+  internal review/local dissemination — EIUSC submission itself must be English).
+  TODO before submission: paste into the Word template + insert figures.
 
 ## ⚪ Optional / nice-to-have
 
