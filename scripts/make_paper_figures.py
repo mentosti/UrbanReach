@@ -8,7 +8,8 @@ Two kinds:
     underserved-zone map) — computed from the actual app_data / verification outputs.
 
     (WSL)  python scripts/make_paper_figures.py
-Outputs: docs/figures/fig1_pipeline.png ... fig6_hcmc_choropleth.png (300 dpi).
+Outputs: docs/figures/fig1_pipeline.png ... fig6_bd_education_zones.png (300 dpi).
+File numbers match the paper's figure numbers (Fig. 1 = fig1, ... Fig. 6 = fig6).
 """
 import os
 import pickle
@@ -140,7 +141,7 @@ def fig3_validation():
     print('wrote fig3_validation.png')
 
 
-def fig4_distribution():
+def fig5_distribution():
     h = pickle.load(open(os.path.join(ROOT, 'app_data', 'hex_metrics.pkl'), 'rb'))
     b = pickle.load(open(os.path.join(ROOT, 'app_data', 'BD', 'hex_metrics.pkl'), 'rb'))
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.2), sharey=False)
@@ -155,9 +156,9 @@ def fig4_distribution():
         ax.set_xlabel('Weighted accessibility index (0-100)')
         ax.set_ylabel('Number of hexagons')
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, 'fig4_distribution.png'), bbox_inches='tight')
+    fig.savefig(os.path.join(FIGDIR, 'fig5_distribution.png'), bbox_inches='tight')
     plt.close(fig)
-    print('wrote fig4_distribution.png')
+    print('wrote fig5_distribution.png')
 
 
 def _underserved_flag(gdf, col, pct=20):
@@ -168,7 +169,7 @@ def _underserved_flag(gdf, col, pct=20):
     return g
 
 
-def fig5_bd_education_zones():
+def fig6_bd_education_zones():
     import geopandas as gpd
     b = pickle.load(open(os.path.join(ROOT, 'app_data', 'BD', 'hex_metrics.pkl'), 'rb'))
     g = _underserved_flag(b, '04_GIAO_DUC', 20)
@@ -191,12 +192,12 @@ def fig5_bd_education_zones():
                        Patch(fc=GREY, label='Adequately served')],
               loc='lower left', fontsize=7, frameon=True)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, 'fig5_bd_education_zones.png'), bbox_inches='tight')
+    fig.savefig(os.path.join(FIGDIR, 'fig6_bd_education_zones.png'), bbox_inches='tight')
     plt.close(fig)
-    print('wrote fig5_bd_education_zones.png')
+    print('wrote fig6_bd_education_zones.png')
 
 
-def fig6_hcmc_choropleth():
+def fig4_hcmc_choropleth():
     import geopandas as gpd
     h = pickle.load(open(os.path.join(ROOT, 'app_data', 'hex_metrics.pkl'), 'rb'))
     g = gpd.GeoDataFrame(h[h['geometry'].notna()].copy(), geometry='geometry', crs='EPSG:4326')
@@ -204,19 +205,19 @@ def fig6_hcmc_choropleth():
     g.plot(ax=ax, column='score_15min_city', cmap='viridis', linewidth=0,
            legend=True, legend_kwds={'label': 'Weighted accessibility index (0-100)',
                                      'shrink': 0.6})
-    ax.set_title('Walking accessibility index, former Ho Chi Minh City', fontsize=9)
+    ax.set_title('Weighted accessibility index, former Ho Chi Minh City', fontsize=9)
     ax.set_axis_off(); ax.set_aspect('equal')
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, 'fig6_hcmc_choropleth.png'), bbox_inches='tight')
+    fig.savefig(os.path.join(FIGDIR, 'fig4_hcmc_choropleth.png'), bbox_inches='tight')
     plt.close(fig)
-    print('wrote fig6_hcmc_choropleth.png')
+    print('wrote fig4_hcmc_choropleth.png')
 
 
 if __name__ == '__main__':
     fig1_pipeline()
     fig2_workflow()
     fig3_validation()
-    fig4_distribution()
-    fig5_bd_education_zones()
-    fig6_hcmc_choropleth()
+    fig4_hcmc_choropleth()
+    fig5_distribution()
+    fig6_bd_education_zones()
     print('\nAll figures ->', FIGDIR)

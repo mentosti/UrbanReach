@@ -5,9 +5,10 @@ Lưu ý sử dụng:
   • EIUSC 2026 yêu cầu bản thảo nộp bằng TIẾNG ANH (docs/paper_draft.md là bản nộp).
     Bản tiếng Việt này dùng cho phản biện nội bộ, báo cáo với trường, và phổ biến
     kết quả cho các bên liên quan trong nước.
-  • Hình ảnh dùng chung với bản tiếng Anh (docs/figures/): Hình 1 fig1_pipeline ·
-    Hình 2 fig2_workflow · Hình 3 fig3_validation · Hình 4 fig6_hcmc_choropleth ·
-    Hình 5 fig4_distribution · Hình 6 fig5_bd_education_zones ·
+  • Hình ảnh dùng chung với bản tiếng Anh (docs/figures/); số thứ tự tệp trùng số
+    hình (Hình N -> figN_*.png): Hình 1 fig1_pipeline ·
+    Hình 2 fig2_workflow · Hình 3 fig3_validation · Hình 4 fig4_hcmc_choropleth ·
+    Hình 5 fig5_distribution · Hình 6 fig6_bd_education_zones ·
     Hình 7(a) fig7a_app_map_explorer.jpg + (b) fig7b_app_underserved_zones.jpg.
   • Tài liệu tham khảo giữ nguyên tiếng Anh theo chuẩn APA 7.
   • Các phương trình (1)–(3) viết bằng lời, cần dàn trang lại khi đưa vào mẫu Word.
@@ -174,11 +175,11 @@ Hướng nghiên cứu tiếp theo đi ra từ chính các hạn chế đó. B�
 
 **Hình 3.** Kiểm định ước lượng thời gian đi bộ theo đường chim bay với thời gian định tuyến cho 2.000 cặp ô–cơ sở; đường đứt nét là đường bằng nhau. *(Chèn docs/figures/fig3_validation.png.)*
 
-**Hình 4.** Chỉ số tiếp cận có trọng số theo ô, TP. Hồ Chí Minh (cũ); khả năng tiếp cận tập trung trong một lõi trung tâm nhỏ. *(Chèn docs/figures/fig6_hcmc_choropleth.png.)*
+**Hình 4.** Chỉ số tiếp cận có trọng số theo ô, TP. Hồ Chí Minh (cũ); khả năng tiếp cận tập trung trong một lõi trung tâm nhỏ. *(Chèn docs/figures/fig4_hcmc_choropleth.png.)*
 
-**Hình 5.** Phân bố chỉ số tiếp cận có trọng số của hai khu vực; cả hai đều lệch phải mạnh, với Bình Dương (cũ) thấp hơn. *(Chèn docs/figures/fig4_distribution.png.)*
+**Hình 5.** Phân bố chỉ số tiếp cận có trọng số của hai khu vực; cả hai đều lệch phải mạnh, với Bình Dương (cũ) thấp hơn. *(Chèn docs/figures/fig5_distribution.png.)*
 
-**Hình 6.** Các vùng thiếu hụt giáo dục ở Bình Dương (cũ); vùng liền dải lớn nhất (màu đỏ) vắt qua sáu quận/huyện và khoảng một nửa diện tích đất của khu vực. *(Chèn docs/figures/fig5_bd_education_zones.png.)*
+**Hình 6.** Các vùng thiếu hụt giáo dục ở Bình Dương (cũ); vùng liền dải lớn nhất (màu đỏ) vắt qua sáu quận/huyện và khoảng một nửa diện tích đất của khu vực. *(Chèn docs/figures/fig6_bd_education_zones.png.)*
 
 **Hình 7.** Bảng thông tin đã triển khai: (a) trang bản đồ với bộ lọc ngưỡng thời gian đi bộ đặt ở mười lăm phút; (b) trang vùng thiếu hụt cho giáo dục ở Bình Dương (cũ), với bảng vùng liệt kê mọi quận/huyện mà từng vùng chạm tới. *(Chèn docs/figures/fig7a_app_map_explorer.jpg và fig7b_app_underserved_zones.jpg thành hai khung (a) và (b).)*
 
